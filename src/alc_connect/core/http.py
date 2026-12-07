@@ -87,7 +87,9 @@ class HttpClient:
         self.retries: list[dict] = []
 
     def request(self, method: str, url: str, *, params: dict | None = None, json_body: Any = None,
-                form: dict | None = None, headers: dict | None = None, label: str | None = None) -> Response:
+                form: dict | None = None, headers: dict | None = None, label: str | None = None,
+                check: bool = True) -> Response:
+        """`check=False` devuelve la respuesta tal cual, sea cual sea su estado (sin reintentos por estado)."""
         if params:
             url = f"{url}{'&' if '?' in url else '?'}{urllib.parse.urlencode(params)}"
         data = None
@@ -106,7 +108,7 @@ class HttpClient:
             req = urllib.request.Request(url, data=data, headers=hdrs, method=method)
             try:
                 resp = self.transport(req, self.timeout)
-                err = self._check(resp)
+                err = self._check(resp) if check else None
             except (TimeoutError, socket.timeout):
                 err = UpstreamError(f"tiempo de espera agotado ({self.timeout:.0f} s)")
             except urllib.error.URLError as exc:

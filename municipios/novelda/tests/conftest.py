@@ -23,6 +23,9 @@ HORAS = [{"hora_cita": "08:30:00", "id_servicio": 9, "idperiodo": 301, "id_centr
          {"hora_cita": "09:00:00", "id_servicio": 9, "idperiodo": 301, "id_centro": 1, "terminal": 1, "fecha_ddmmaaaa": "09/12/26"}]
 
 
+CITAS: list = []
+
+
 def _json(obj, status=200):
     return Response(status, {"Content-Type": "application/json"}, json.dumps(obj).encode(), "")
 
@@ -53,7 +56,20 @@ class FakeServer:
         if "/disponible/horas/" in url:
             return _json(HORAS if url.endswith("12092026") else [])
         if url.endswith("alta/citaPrevia"):
-            return _json({"resultado": "OK", "localizador": "FAKE123"})
+            return _json({"response": "00", "localizador": "FAKE123", "pin": "0000"})
+        if url.endswith("citaPrevia/usuario"):
+            return _json(CITAS)
+        if url.endswith("baja/citaPrevia"):
+            CITAS.clear()
+            return _json({"response": "00"})
+        if "Clave2Request" in url:
+            return _html('<html><body onload="x"><form name="redirectForm" method="post" '
+                         'action="https://pasarela.clave.gob.es/Proxy2/ServiceProvider">'
+                         '<input type="HIDDEN" name="SAMLRequest" value="UEVQRQ=="/>'
+                         '<input type="HIDDEN" name="RelayState" value="_abc"/></form></body></html>')
+        if "pasarela.clave.gob.es" in url:
+            return _html("<html><body>Se ha producido un error... 202002 - invalid.connector.samlrequest - Error"
+                         "</body></html>", status=500)
         if "PTS_CATSERV&DETALLE" in url:
             return _html((FIX / "detalle.html").read_text())
         if "PTS_CATSERV" in url:
@@ -72,6 +88,9 @@ class FakeServer:
 @pytest.fixture
 def server(monkeypatch, tmp_path):
     fake = FakeServer()
+    CITAS[:] = [{"nif": "00000000T", "pin": "0000", "fecha": "2026-12-09", "fecha_ddmmaaaa": "09/12/26",
+                 "hora_cita": "09:00:00", "id_centro": 1, "id_servicio": 9, "idperiodo": 301, "terminal": 1,
+                 "email": "prueba@example.com", "telefono_movil": "", "nombre_servicio": "REGISTRO - CP"}]
     monkeypatch.setenv("ALC_CACHE_DIR", str(tmp_path / "cache"))
     monkeypatch.setattr(http, "_sleep", lambda s: None)
     monkeypatch.setattr(cli, "make_client", lambda: HttpClient(transport=fake))

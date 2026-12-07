@@ -19,6 +19,19 @@ cómo funciona eso en Novelda, qué hace ALC Connect hoy y qué modos están pre
 - La cita previa (QSIGE) **no** usa Cl@ve: pide nombre, DNI/NIE y correo, y da un PIN para consultar o anular.
   Por eso un agente sí puede pedir la cita por la persona (con su permiso explícito).
 
+### Estado real (comprobado el 7 dic 2026)
+
+- **Cl@ve no funciona en Novelda.** La sede genera la petición SAML firmada con su sello «AYUNTAMIENTO DE
+  NOVELDA» (ACCV, válido del 30/03/2026 al 29/03/2029) y la pasarela `pasarela.clave.gob.es/Proxy2` responde
+  `202002 - invalid.connector.samlrequest ... samlengine.untrusted.certificate`: Cl@ve no confía en ese
+  certificado, casi seguro porque el ayuntamiento renovó el sello y no lo dio de alta en Cl@ve. No se puede
+  arreglar desde fuera; hay que avisar al ayuntamiento (OMAC, 965 60 26 90).
+- **El certificado digital sí llega a la sede**: sin certificado, la sede responde con su página «Error 403_7»
+  (no se ha seleccionado un certificado reconocido), que es lo esperado. Con un certificado FNMT o DNIe en el
+  navegador de la persona, entra.
+- `alc-novelda sede estado-clave` repite esa comprobación (pide la petición SAML y se la entrega a la pasarela, sin
+  identificar a nadie) para que un agente sepa qué enlace ofrecer.
+
 ## Modo 1 (implementado): handoff
 
 El CLI nunca se identifica. Cuando algo lo necesita devuelve un objeto `autenticacion` (ver

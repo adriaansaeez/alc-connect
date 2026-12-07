@@ -3,7 +3,7 @@ es una app AngularJS que llama a una API JSON anónima bajo /qsige.localizador/.
 llamadas y nada más.
 
 Lectura (probado en vivo, dic 2026): centros, servicios, días con hueco y horas libres.
-Escritura (EXPERIMENTAL, no probado en vivo): reservar, consultar y anular. Reproduce lo que envía la web; por
+Escritura: reservar, consultar y anular. Reproduce lo que envía la web; por
 defecto `reservar` y `anular` solo muestran lo que se enviaría y hace falta --confirmar para enviarlo.
 """
 
@@ -142,13 +142,28 @@ def proxima(client: HttpClient, servicio: str, *, centro: int | None = None) -> 
     return h | {"otros_dias_libres": d["dias_libres"][1:6]}
 
 
+CONFIRM_URL = "https://citaprevia.novelda.es/cpqr/#"  # <urlConfirmacionCita> de config.xml
+NOTA = ("La cita ha de confirmarse cuando acuda a la Oficina en el día solicitado, en la pantalla táctil del mostrador. "
+        "Así obtendrá el tique con su número de turno. Acuda unos minutos antes de la hora de la cita; pasados unos "
+        "minutos sin confirmarla, el sistema la cancela automáticamente.")
+# Códigos de `response` al pedir una cita (NewAppointmentFormController, RESULT).
+BOOKING_RESULTS = {"00": "ok", "03": "max_citas_dni", "06": "hueco_ocupado", "07": "error_correo"}
+
+
 def build_booking(slot: dict, centro: dict, servicio: dict, fecha: date, persona: dict) -> dict:
-    """El cuerpo que envía la web al pedir una cita (AppointmentService.addAppointment)."""
+    """El cuerpo que envía la web al pedir una cita (AppointmentService.addAppointment), incluido `data_mail`, con
+    el que el servidor compone el correo de confirmación."""
     fecha_srv = slot.get("fecha_servidor") or fecha.strftime("%d/%m/%y")
     hora = slot["hora"] + ":00"
+    nombre_completo = f"{persona['nombre']} {persona['apellidos']}"
+
+    def lab(label, value=""):
+        return {"label": label, "text": value}
+
     return {
+        "center": {"id_centro": centro["id"], "nombre": centro.get("nombre"), "direccion": centro.get("direccion")},
         "apellido1": persona["apellidos"], "apellido2": "", "apellidos": persona["apellidos"],
-        "nombre_servicio": servicio["nombre"], "consulta": persona.get("observaciones") or "",
+        "nombre_servicio": servicio.get("nombre_original", servicio["nombre"]), "consulta": persona.get("observaciones") or "",
         "email": persona.get("email") or "", "enviado_gestor": 0, "enviado_sms": 0, "enviar_sms": 0,
         "fecha": fecha_srv, "fecha_ddmmaaaa": fecha_srv, "fecha_peticion": datetime.now().strftime("%d%m%Y"),
         "hora_cita": hora, "hora_fin": "", "hora_inicio": hora,
@@ -156,6 +171,18 @@ def build_booking(slot: dict, centro: dict, servicio: dict, fecha: date, persona
         "ip": "", "localizador": "", "nif": persona["nif"].upper(), "nombre": persona["nombre"], "ocupado": 0,
         "telefono": "", "telefono_movil": persona.get("telefono") or "", "terminal": slot.get("terminal"),
         "ticket": "", "txt_web": "", "idtipodocumento": 1, "id_idioma": 1, "recaptcha": None,
+        "invalid_mail_sent": False,
+        "data_mail": {
+            "centro": lab("Centro", centro.get("nombre")), "direccion": lab("Dirección", centro.get("direccion")),
+            "diacita": lab("Día de la cita", fecha_srv), "horacita": lab("Hora de la cita", hora),
+            "servicio": lab("Servicio", servicio.get("nombre_original", servicio["nombre"])),
+            "departamento": lab("Departamento", None), "pin": {"label": "PIN"},
+            "observaciones": lab("Observaciones", persona.get("observaciones") or ""),
+            "documento": lab("DNI/NIE", persona["nif"].upper()), "nombre": lab("Nombre", nombre_completo),
+            "telefono": lab("Teléfono", persona.get("telefono") or ""), "correo": lab("Correo", persona.get("email") or ""),
+            "url": lab("", CONFIRM_URL), "notaimportante": lab("", "NOTA IMPORTANTE"), "notaimportantetexto": lab("", NOTA),
+            "notas": [lab("", "NOTA IMPORTANTE"), lab("", NOTA)],
+        },
     }
 
 
@@ -165,22 +192,93 @@ def reservar(client: HttpClient, servicio: str, fecha: date, hora: str, persona:
     slot = next((x for x in h["horas"] if x["hora"] == hora[:5]), None)
     if slot is None:
         raise UsageError(f"la hora {hora} no está libre ese día", extra={"horas_libres": [x["hora"] for x in h["horas"]]})
-    body = build_booking(slot, h["centro"], h["servicio"], fecha, persona)
+    data = servicios(client)
+    full_center = next((c for c in data["centros"] if c["id"] == h["centro"]["id"]), h["centro"])
+    full_service = next((s for s in full_center.get("servicios", []) if s["id"] == h["servicio"]["id"]), h["servicio"])
+    body = build_booking(slot, full_center, full_service, fecha, persona)
     preview = {"servicio": h["servicio"], "centro": h["centro"], "fecha": h["fecha"], "hora": slot["hora"],
-               "a_nombre_de": f"{persona['nombre']} {persona['apellidos']}"}
+               "a_nombre_de": f"{persona['nombre']} {persona['apellidos']}", "email": persona.get("email")}
     if not confirmar:
-        return {"enviado": False, "experimental": True, "cita": preview,
+        return {"enviado": False, "cita": preview,
                 "notice": "Simulación: no se ha pedido la cita. Repite con --confirmar cuando la persona lo apruebe.",
                 "web": WEB}
     raw = client.post_json(BASE + "alta/citaPrevia", body, label="reservar")
-    if isinstance(raw, dict) and "error" in raw:
+    if not isinstance(raw, dict):
+        raise ApiShapeError("respuesta inesperada al reservar")
+    if "error" in raw:
         raise UsageError("el servidor de citas rechazó la reserva", extra={"servidor": raw["error"].get("literal_error")})
-    return {"enviado": True, "experimental": True, "cita": preview, "respuesta": raw,
-            "notice": "Guarda el PIN o el localizador que recibas por correo: hace falta para consultar o anular."}
+    code = str(raw.get("response", ""))
+    result = BOOKING_RESULTS.get(code, f"desconocido_{code}")
+    if result == "max_citas_dni":
+        raise UsageError("ese DNI/NIE ya tiene una cita pendiente", hint="consúltala o anúlala con `citas consultar`/`citas anular`")
+    if result == "hueco_ocupado":
+        raise UsageError("esa hora se acaba de ocupar; elige otra", hint="`citas horas` de nuevo")
+    if result not in ("ok", "error_correo"):
+        raise ApiShapeError(f"código de respuesta desconocido al reservar: {code!r}")
+    return {"enviado": True, "resultado": result, "cita": preview,
+            "localizador": raw.get("localizador"), "pin": raw.get("pin"),
+            "notice": ("No se pudo enviar el correo de confirmación; guarda el PIN de esta respuesta. "
+                       if result == "error_correo" else "") +
+                      "El PIN hace falta para consultar o anular la cita. " + NOTA}
 
 
-def consultar(client: HttpClient, nif: str, pin: str) -> dict:
+def _norm_cita(c: dict) -> dict:
+    return {
+        "fecha": c.get("fecha_ddmmaaaa") or c.get("fecha"), "hora": str(c.get("hora_cita", ""))[:5] or None,
+        "servicio": _clean_service_name(str(c.get("nombre_servicio") or "")) or c.get("id_servicio"),
+        "centro": c.get("nombre_centro") or c.get("id_centro"), "localizador": c.get("localizador"),
+    }
+
+
+def _query(client: HttpClient, nif: str, pin: str) -> list[dict]:
     raw = client.post_json(BASE + "citaPrevia/usuario", {"nif": nif.upper(), "pin": pin, "recaptcha": ""}, label="consultar")
     if isinstance(raw, dict) and "error" in raw:
         raise UsageError("no se encontraron citas con ese NIF y PIN")
-    return {"experimental": True, "citas": raw, "web": CONSULTA_WEB}
+    if isinstance(raw, dict):
+        raw = raw.get("citas") or raw.get("data") or [raw]
+    if not isinstance(raw, list):
+        raise ApiShapeError("respuesta inesperada al consultar citas")
+    return [c for c in raw if isinstance(c, dict)]
+
+
+def consultar(client: HttpClient, nif: str, pin: str, *, raw: bool = False) -> dict:
+    items = _query(client, nif, pin)
+    out = {"count": len(items), "citas": [_norm_cita(c) for c in items], "web": CONSULTA_WEB}
+    if raw:
+        out["respuesta"] = items
+    return out
+
+
+def anular(client: HttpClient, nif: str, pin: str, *, fecha: date | None = None, hora: str | None = None,
+           confirmar: bool) -> dict:
+    """Anula una cita como el botón de la web (POST baja/citaPrevia con los datos de la propia cita)."""
+    items = _query(client, nif, pin)
+    if fecha:
+        items = [c for c in items if (c.get("fecha_ddmmaaaa") or "") in (fecha.strftime("%d/%m/%y"), fecha.strftime("%d/%m/%Y"))
+                 or str(c.get("fecha", "")).startswith(fecha.isoformat())]
+    if hora:
+        items = [c for c in items if str(c.get("hora_cita", ""))[:5] == hora[:5]]
+    if not items:
+        raise UsageError("no hay ninguna cita que coincida", hint="mira `citas consultar`")
+    if len(items) > 1:
+        raise UsageError("hay varias citas; indica --fecha y --hora", extra={"citas": [_norm_cita(c) for c in items]})
+    c = items[0]
+    body = {"id_centro": c.get("id_centro"), "id_servicio": c.get("id_servicio"),
+            "id_periodo": c.get("idperiodo", c.get("id_periodo")), "fecha": c.get("fecha"), "hora_cita": c.get("hora_cita"),
+            "terminal": c.get("terminal"), "email": c.get("email"), "telefono_movil": c.get("telefono_movil")}
+    if not confirmar:
+        return {"enviado": False, "cita": _norm_cita(c),
+                "notice": "Simulación: no se ha anulado. Repite con --confirmar cuando la persona lo apruebe."}
+    raw = client.post_json(BASE + "baja/citaPrevia", body, label="anular")
+    if isinstance(raw, dict) and "error" in raw:
+        raise UsageError("el servidor de citas no pudo anular la cita", extra={"servidor": raw["error"].get("literal_error")})
+    still = [x for x in _query_or_empty(client, nif, pin)
+             if x.get("fecha") == c.get("fecha") and x.get("hora_cita") == c.get("hora_cita")]
+    return {"enviado": True, "cita": _norm_cita(c), "anulada": not still, "respuesta": raw}
+
+
+def _query_or_empty(client: HttpClient, nif: str, pin: str) -> list[dict]:
+    try:
+        return _query(client, nif, pin)
+    except UsageError:
+        return []

@@ -227,3 +227,34 @@ def acceder(seccion: str) -> dict:
                                         "digital, usa el enlace alternativo.",
                           despues="La sesión de la sede caduca a los 20 minutos sin actividad.")
     return {"seccion": key, "descripcion": desc, "autenticacion": handoff.to_dict()}
+
+
+CLAVE_ERRORS = {
+    "202002": "La pasarela Cl@ve no reconoce el certificado con el que la sede firma la petición (suele pasar cuando "
+              "el ayuntamiento renueva su sello y no lo da de alta en Cl@ve). Es un problema del ayuntamiento: mientras "
+              "dure, entra con certificado digital.",
+}
+
+
+def estado_clave(client: HttpClient) -> dict:
+    """Comprueba si el acceso con Cl@ve funciona: pide a la sede la petición SAML y la entrega a la pasarela Cl@ve,
+    como haría el navegador, y mira si la pasarela muestra la pantalla de elegir método o un error. No identifica a
+    nadie ni guarda nada."""
+    urls = private_urls("DATOS_HABITANTE")
+    page = client.get_text(urls["clave"], label="clave-peticion")
+    action = re.search(r'<form[^>]*action="([^"]+)"', page)
+    saml = re.search(r'name="SAMLRequest"\s+value="([^"]+)"', page)
+    relay = re.search(r'name="RelayState"\s+value="([^"]*)"', page)
+    if not (action and saml):
+        raise ApiShapeError("la sede no devolvió el formulario SAML hacia Cl@ve")
+    resp = client.request("POST", action.group(1), form={"SAMLRequest": saml.group(1), "RelayState": relay.group(1) if relay else ""},
+                          label="clave-pasarela", check=False)
+    body = resp.text
+    code = re.search(r"\b(\d{6})\s*-\s*([\w.]+)", body)
+    ok = resp.status < 400 and not code and "Se ha producido un error" not in body
+    out = {"metodo": "clave", "funciona": ok, "pasarela": action.group(1), "http_status": resp.status,
+           "codigo_error": code.group(1) if code else None, "error": code.group(2) if code else None}
+    if not ok:
+        out["explicacion"] = CLAVE_ERRORS.get(out["codigo_error"] or "", "La pasarela Cl@ve devolvió un error.")
+        out["alternativa"] = {"metodo": "certificado", "url": urls["certificado"]}
+    return out

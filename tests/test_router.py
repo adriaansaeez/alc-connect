@@ -58,3 +58,23 @@ def test_despacha_con_exec(capsys, monkeypatch):
     if sys.platform != "win32":
         run(["novelda", "citas", "dias", "registro"], capsys)
         assert seen == {"path": "/bin/alc-novelda", "argv": ["/bin/alc-novelda", "citas", "dias", "registro"]}
+
+
+def test_banner_solo_en_terminal(capsys, monkeypatch):
+    from alc_connect import banner
+    monkeypatch.setattr(banner, "wants_banner", lambda stream=None: False)
+    code, out, _ = run([], capsys)
+    assert code == 0 and "\x1b[" not in out and "alc municipios" in out
+    monkeypatch.setattr(banner, "wants_banner", lambda stream=None: True)
+    monkeypatch.setenv("NO_COLOR", "1")
+    code, out, _ = run([], capsys)
+    assert code == 0 and "\x1b[" not in out and "Novelda" in out
+
+
+def test_banner_truecolor_y_256(monkeypatch):
+    from alc_connect import banner
+    from alc_connect.banner_art import ROWS
+    tc = banner.art("truecolor", 200)
+    assert len(tc) == len(ROWS) and "38;2;" in tc[0]
+    assert "38;5;" in banner.art("256", 200)[0]
+    assert banner.art("truecolor", 10) == []  # terminal demasiado estrecha: sin dibujo

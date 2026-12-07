@@ -60,7 +60,7 @@ def test_reservar_sin_confirmar_no_envia(run_cli, server):
 def test_reservar_confirmado_envia_cuerpo_de_la_web(run_cli, server):
     code, out, _ = run_cli("citas", "reservar", "9", "-f", "2026-12-09", "--hora", "09:00", "--nif", "00000000t",
                            "--nombre", "Prueba", "--apellidos", "Ficticia", "--email", "prueba@example.com", "--confirmar")
-    assert code == 0 and out["enviado"] is True
+    assert code == 0 and out["enviado"] is True and out["pin"] == "0000"
     method, url, data = server.calls[-1]
     body = json.loads(data)
     assert method == "POST" and url.endswith("alta/citaPrevia")
@@ -144,3 +144,41 @@ def test_html_donde_se_espera_json_es_bloqueo(run_cli, server):
 def test_error_de_uso_es_json(run_cli):
     code, _, err = run_cli("citas", "horas", "9")
     assert code == 2 and err["error"]["tipo"] == "uso"
+
+
+def test_reservar_devuelve_pin_y_manda_data_mail(run_cli, server):
+    code, out, _ = run_cli("citas", "reservar", "9", "-f", "2026-12-09", "--hora", "09:00", "--nif", "00000000T",
+                           "--nombre", "Prueba", "--apellidos", "Ficticia", "--email", "prueba@example.com", "--confirmar")
+    assert out["pin"] == "0000" and out["localizador"] == "FAKE123" and out["resultado"] == "ok"
+    body = json.loads(server.calls[-1][2])
+    assert body["data_mail"]["correo"]["text"] == "prueba@example.com"
+    assert body["center"]["id_centro"] == 1 and body["nombre_servicio"] == "REGISTRO - CP"
+
+
+def test_reservar_dni_con_cita_previa(run_cli, server):
+    from conftest import _json
+    server.overrides["alta/citaPrevia"] = [_json({"response": "03"})]
+    code, _, err = run_cli("citas", "reservar", "9", "-f", "2026-12-09", "--hora", "09:00", "--nif", "00000000T",
+                           "--nombre", "A", "--apellidos", "B", "--confirmar")
+    assert code == 2 and "ya tiene una cita" in err["error"]["mensaje"]
+
+
+def test_consultar_y_anular(run_cli, server):
+    code, out, _ = run_cli("citas", "consultar", "--nif", "00000000T", "--pin", "0000")
+    assert code == 0 and out["citas"][0] == {"fecha": "09/12/26", "hora": "09:00", "servicio": "REGISTRO", "centro": 1,
+                                             "localizador": None}
+    code, out, _ = run_cli("citas", "anular", "--nif", "00000000T", "--pin", "0000")
+    assert code == 0 and out["enviado"] is False
+    code, out, _ = run_cli("citas", "anular", "--nif", "00000000T", "--pin", "0000", "--confirmar")
+    assert code == 0 and out["anulada"] is True
+    body = json.loads([c for c in server.calls if c[1].endswith("baja/citaPrevia")][0][2])
+    assert body == {"id_centro": 1, "id_servicio": 9, "id_periodo": 301, "fecha": "2026-12-09", "hora_cita": "09:00:00",
+                    "terminal": 1, "email": "prueba@example.com", "telefono_movil": ""}
+
+
+def test_estado_clave_detecta_error_de_pasarela(run_cli, server):
+    code, out, _ = run_cli("sede", "estado-clave")
+    assert code == 0 and out["funciona"] is False and out["codigo_error"] == "202002"
+    assert "certificado" in out["explicacion"] and out["alternativa"]["metodo"] == "certificado"
+    method, url, data = server.calls[-1]
+    assert method == "POST" and b"SAMLRequest=UEVQRQ%3D%3D" in data and b"RelayState=_abc" in data

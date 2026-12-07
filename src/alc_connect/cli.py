@@ -17,7 +17,7 @@ import shutil
 import subprocess
 import sys
 
-from . import package_version, registry
+from . import banner, package_version, registry
 from .core.errors import AlcError, NotInstalled, UsageError
 from .core.output import emit, fail
 
@@ -110,10 +110,31 @@ def dispatch(name: str, rest: list[str]) -> int:
     return 0  # pragma: no cover
 
 
+def pretty_help() -> str:
+    """La ayuda para personas en una terminal: banner, comandos y municipios. Los agentes no la ven nunca."""
+    a, d = banner.accent, banner.dim
+    cmds = [("alc municipios", "municipios disponibles y si los tienes instalados"),
+            ("alc instalar <municipio>", "instala solo el CLI de ese ayuntamiento"),
+            ("alc <municipio> --help", "qué puedes hacer en ese ayuntamiento"),
+            ("alc doctor", "comprueba tu instalación")]
+    lines = [banner.render(), f"  {d('versión')} {package_version}", ""]
+    lines += [f"  {a(c.ljust(26))} {t}" for c, t in cmds]
+    lines += ["", "  " + d("Municipios")]
+    for m in registry.municipios():
+        state = "instalado" if registry.executable(m) else m["estado"]
+        mark = "●" if registry.executable(m) else ("○" if m["estado"] == "disponible" else "·")
+        lines.append(f"  {a(mark)} {m['nombre'].ljust(22)} {d(state)}")
+    lines += ["", "  " + d("Ejemplo:") + " alc novelda citas proxima registro",
+              "  " + d("Salida JSON para agentes; códigos: 0 ok, 2 uso, 3 identificación, 4 no instalado, 5 bloqueado."),
+              "  " + d("https://github.com/adriaansaeez/alc-connect"), ""]
+    return "\n".join(lines)
+
+
 def main(argv: list[str] | None = None) -> int:
     argv = list(sys.argv[1:] if argv is None else argv)
     if not argv or argv[0] in ("help", "--help", "-h"):
-        print(f"alc {package_version}: ALC Connect, trámites de ayuntamientos de Alicante desde la terminal.\n\n"
+        print(pretty_help() if banner.wants_banner() else
+              f"alc {package_version}: ALC Connect, trámites de ayuntamientos de Alicante desde la terminal.\n\n"
               f"{USAGE}\n\nMás: https://github.com/adriaansaeez/alc-connect")
         return 0
     head, rest = argv[0], argv[1:]
