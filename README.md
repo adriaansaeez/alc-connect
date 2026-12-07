@@ -52,7 +52,7 @@ alc novelda noticias -n 5
 alc novelda agenda --desde hoy
 ```
 
-Ejemplo real (7 dic 2026, recortado):
+Ejemplo real (salida de `alc novelda citas proxima registro`, 8 dic 2026, recortado):
 
 ```json
 {
@@ -60,13 +60,13 @@ Ejemplo real (7 dic 2026, recortado):
   "centro": {"id": 1, "nombre": "Ayuntamiento de Novelda"},
   "servicio": {"id": 9, "nombre": "REGISTRO"},
   "fecha": "2026-12-09",
-  "count": 12,
+  "count": 9,
   "horas": [
     {"hora": "08:30", "id_periodo": 301, "terminal": 1, "fecha_servidor": "09/12/26"},
     {"hora": "09:00", "id_periodo": 301, "terminal": 1, "fecha_servidor": "09/12/26"}
   ],
   "notice": null,
-  "otros_dias_libres": ["2026-12-10", "2026-12-11"],
+  "otros_dias_libres": ["2026-12-10", "2026-12-11", "2026-12-14"],
   "reintentos": []
 }
 ```
