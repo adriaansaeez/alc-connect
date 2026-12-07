@@ -62,7 +62,7 @@ def servicios(client: HttpClient, *, refresh: bool = False) -> dict:
 
 
 def resolve_service(client: HttpClient, query: str, centro: int | None = None) -> tuple[dict, dict]:
-    """(centro, servicio) por id o por nombre (sin acentos; todas las palabras deben aparecer)."""
+    """(centro, servicio) por id o por nombre (sin acentos; todas las palabras deben aparecer; un nombre exacto gana)."""
     data = servicios(client)
     pairs = [(c, s) for c in data["centros"] if centro is None or c["id"] == centro for s in c["servicios"]]
     q = query.strip()
@@ -71,6 +71,10 @@ def resolve_service(client: HttpClient, query: str, centro: int | None = None) -
     else:
         words = _fold(q).split()
         hits = [p for p in pairs if all(w in _fold(p[1]["nombre"]) for w in words)]
+        # Un nombre exacto gana a las coincidencias parciales ("registro" frente a "registro con pago de tasa").
+        exact = [p for p in hits if _fold(p[1]["nombre"]).split() == words]
+        if len(exact) == 1:
+            hits = exact
     if len(hits) == 1:
         return hits[0]
     names = [{"id": s["id"], "nombre": s["nombre"]} for _, s in (hits or pairs)]

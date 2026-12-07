@@ -13,7 +13,8 @@ CENTROS = [{"centros": [{"id_centro": 1, "nombre": "Ayuntamiento de Novelda", "d
 SERVICIOS = [{"id_servicio": 10, "nombre": "CERTIFICADOS DIGITALES - CP"},
              {"id_servicio": 14, "nombre": "PADRÓN: Altas y cambios de domicilio - CP"},
              {"id_servicio": 11, "nombre": "PADRON.Certificado colectivo, renovación, confirmación"},
-             {"id_servicio": 9, "nombre": "REGISTRO - CP"}]
+             {"id_servicio": 9, "nombre": "REGISTRO - CP"},
+             {"id_servicio": 21, "nombre": "REGISTRO CON PAGO DE TASA - CP"}]
 CALENDARIO = {"dias_calendario": [{"dia": "2026-12-08", "estado": 2}, {"dia": "2026-12-09", "estado": 0},
                                   {"dia": "2026-12-10", "estado": 1}, {"dia": "2026-12-11", "estado": 0}],
               "dias": [], "periodos": [{"id_periodo": 301}]}

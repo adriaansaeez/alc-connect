@@ -29,6 +29,14 @@ def test_servicio_ambiguo_da_error_de_uso(run_cli):
     assert {s["id"] for s in err["error"]["servicios"]} == {14, 11}
 
 
+def test_nombre_exacto_gana_a_coincidencia_parcial(run_cli):
+    # En la web real "registro" casa con "REGISTRO" y con "REGISTRO CON PAGO DE TASA".
+    code, out, _ = run_cli("citas", "dias", "registro")
+    assert code == 0 and out["servicio"]["id"] == 9
+    code, out, _ = run_cli("citas", "dias", "registro tasa")
+    assert code == 0 and out["servicio"]["id"] == 21
+
+
 def test_horas_usa_formato_mmddyyyy_y_quita_duplicados(run_cli, server):
     code, out, _ = run_cli("citas", "horas", "9", "--fecha", "2026-12-09")
     assert code == 0
