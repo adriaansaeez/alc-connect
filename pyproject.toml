@@ -1,0 +1,54 @@
+[project]
+name = "alc-connect"
+version = "0.1.0"
+description = "ALC Connect (Alicante Connect): un router de CLIs para los trámites de los ayuntamientos de la provincia de Alicante. Salida JSON, pensado para agentes."
+readme = "README.md"
+license = "MIT"
+authors = [{ name = "adriaansaeez" }]
+keywords = ["alicante", "ayuntamiento", "sede-electronica", "cita-previa", "cli", "json", "agentes"]
+classifiers = [
+    "Development Status :: 2 - Pre-Alpha",
+    "Environment :: Console",
+    "Natural Language :: Spanish",
+    "Programming Language :: Python :: 3 :: Only",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Topic :: Utilities",
+]
+requires-python = ">=3.11"
+# Sin dependencias a propósito: el router y la librería común usan solo la librería estándar,
+# así `alc` arranca en unas decenas de milisegundos y se instala en segundos.
+dependencies = []
+
+[project.urls]
+Homepage = "https://github.com/adriaansaeez/alc-connect"
+Issues = "https://github.com/adriaansaeez/alc-connect/issues"
+
+[project.scripts]
+alc = "alc_connect.cli:main"
+
+[build-system]
+requires = ["uv_build>=0.8.0,<0.12.0"]
+build-backend = "uv_build"
+
+[tool.uv.build-backend]
+module-name = "alc_connect"
+source-exclude = ["**/.env", "**/.env.*", "**/*.cookies", "**/*.har", "**/*.p12", "**/*.pfx"]
+
+[tool.uv.workspace]
+members = ["municipios/*"]
+
+[tool.uv.sources]
+alc-novelda = { workspace = true }
+
+[dependency-groups]
+dev = [
+    "pytest>=8.3",
+    "alc-novelda",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests", "municipios"]
+markers = ["live: llama a las webs reales del ayuntamiento; se salta salvo con ALC_LIVE=1"]
+addopts = "-q"

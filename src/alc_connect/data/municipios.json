@@ -1,0 +1,34 @@
+{
+  "version": 1,
+  "repositorio": "https://github.com/adriaansaeez/alc-connect",
+  "municipios": [
+    {
+      "id": "novelda",
+      "nombre": "Novelda",
+      "comarca": "Vinalopó Medio",
+      "ine": "03093",
+      "estado": "disponible",
+      "comando": "alc-novelda",
+      "paquete": "alc-novelda",
+      "subdirectorio": "municipios/novelda",
+      "alias": ["novelda"],
+      "capacidades": ["citas", "tramites", "noticias", "agenda", "sede"],
+      "web": "https://www.novelda.es",
+      "sede": "https://sede.novelda.es"
+    },
+    {
+      "id": "monforte-del-cid",
+      "nombre": "Monforte del Cid",
+      "comarca": "Vinalopó Medio",
+      "ine": "03088",
+      "estado": "planificado",
+      "comando": "alc-monforte-del-cid",
+      "paquete": "alc-monforte-del-cid",
+      "subdirectorio": "municipios/monforte-del-cid",
+      "alias": ["monforte", "monforte del cid"],
+      "capacidades": [],
+      "web": "https://www.monfortedelcid.es",
+      "sede": null
+    }
+  ]
+}
