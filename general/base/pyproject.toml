@@ -1,0 +1,24 @@
+[project]
+name = "alc-base"
+version = "0.1.0"
+description = "CLI general de ALC Connect: trámites del Estado que no dependen del ayuntamiento (DNI y pasaporte, Catastro, catálogo de trámites de DGT, AEAT, Seguridad Social...). Salida JSON."
+readme = "README.md"
+license = "MIT"
+authors = [{ name = "adriaansaeez" }]
+requires-python = ">=3.11"
+dependencies = [
+    "alc-connect @ git+https://github.com/adriaansaeez/alc-connect",
+]
+
+[project.scripts]
+alc-base = "alc_base.cli:main"
+
+[build-system]
+requires = ["uv_build>=0.8.0,<0.12.0"]
+build-backend = "uv_build"
+
+[tool.uv.build-backend]
+module-name = "alc_base"
+
+[tool.uv.sources]
+alc-connect = { workspace = true }

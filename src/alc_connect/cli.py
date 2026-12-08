@@ -5,6 +5,7 @@
     alc desinstalar NOVELDA
     alc doctor                     comprueba el entorno (uv/pipx, PATH, municipios instalados)
     alc NOVELDA ...                ejecuta `alc-novelda ...` (el CLI del municipio) con los mismos argumentos
+    alc base ...                   trámites generales del Estado (DNI, pasaporte, Catastro...): `alc instalar base`
 
 El router solo usa la librería estándar y no importa ningún CLI municipal: delega en el ejecutable del municipio
 (como hace git con sus subcomandos), así cada municipio se instala, actualiza y versiona por separado.
