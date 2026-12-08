@@ -42,12 +42,14 @@ members = ["municipios/*", "general/*"]
 [tool.uv.sources]
 alc-novelda = { workspace = true }
 alc-base = { workspace = true }
+alc-alicante = { workspace = true }
 
 [dependency-groups]
 dev = [
     "pytest>=8.3",
     "alc-novelda",
     "alc-base",
+    "alc-alicante",
 ]
 
 [tool.pytest.ini_options]

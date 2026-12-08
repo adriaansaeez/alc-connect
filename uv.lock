@@ -4,10 +4,22 @@ requires-python = ">=3.11"
 
 [manifest]
 members = [
+    "alc-alicante",
     "alc-base",
     "alc-connect",
     "alc-novelda",
 ]
+
+[[package]]
+name = "alc-alicante"
+version = "0.1.0"
+source = { editable = "municipios/alicante" }
+dependencies = [
+    { name = "alc-connect" },
+]
+
+[package.metadata]
+requires-dist = [{ name = "alc-connect", editable = "." }]
 
 [[package]]
 name = "alc-base"
@@ -27,6 +39,7 @@ source = { editable = "." }
 
 [package.dev-dependencies]
 dev = [
+    { name = "alc-alicante" },
     { name = "alc-base" },
     { name = "alc-novelda" },
     { name = "pytest" },
@@ -36,6 +49,7 @@ dev = [
 
 [package.metadata.requires-dev]
 dev = [
+    { name = "alc-alicante", editable = "municipios/alicante" },
     { name = "alc-base", editable = "general/base" },
     { name = "alc-novelda", editable = "municipios/novelda" },
     { name = "pytest", specifier = ">=8.3" },

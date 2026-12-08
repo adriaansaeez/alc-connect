@@ -250,6 +250,8 @@ def estado_clave(client: HttpClient) -> dict:
     if not (action and saml):
         raise ApiShapeError("la sede no devolvió el formulario SAML hacia Cl@ve")
     resp = client.request("POST", action.group(1), form={"SAMLRequest": saml.group(1), "RelayState": relay.group(1) if relay else ""},
+                          # Como el navegador: la pasarela comprueba Origin/Referer y sin ellas da invalid.sp.domain.
+                          headers={"Origin": ROOT, "Referer": urls["clave"]},
                           label="clave-pasarela", check=False)
     body = resp.text
     flat = re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", body))
