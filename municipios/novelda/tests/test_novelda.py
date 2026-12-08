@@ -207,3 +207,19 @@ def test_reservar_500_no_se_reintenta(run_cli, server):
                            "--nombre", "A", "--apellidos", "B", "--confirmar")
     assert code == 5 and err["error"]["servidor"] == "boom"
     assert sum(1 for c in server.calls if c[1].endswith("alta/citaPrevia")) == 1
+
+
+def test_anular_por_localizador_sin_dni(run_cli, server):
+    code, out, _ = run_cli("citas", "reservar", "9", "-f", "2026-12-09", "--hora", "09:00", "--nif", "00000000T",
+                           "--nombre", "Prueba", "--apellidos", "Ficticia", "--email", "prueba@example.com", "--confirmar")
+    loc = out["localizador"]
+    code, out, _ = run_cli("citas", "anular", "--localizador", loc)
+    assert code == 0 and out["enviado"] is False
+    code, out, _ = run_cli("citas", "anular", "--localizador", loc, "--confirmar")
+    assert code == 0 and out["enviado"] is True and out["anulada"] is True
+    body = json.loads([c for c in server.calls if c[1].endswith("baja/citaPrevia")][-1][2])
+    assert body == {"id_centro": 1, "id_servicio": 9, "id_periodo": 301, "fecha": "09/12/26", "hora_cita": "09:00:00",
+                    "terminal": 1, "email": "prueba@example.com", "telefono_movil": ""}
+    assert not any(b"00000000T" in (c[2] or b"") for c in server.calls if c[1].endswith("baja/citaPrevia"))
+    code, _, err = run_cli("citas", "anular", "--localizador", loc, "--confirmar")
+    assert code == 2  # ya no está guardada

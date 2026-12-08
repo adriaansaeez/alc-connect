@@ -61,7 +61,7 @@ class FakeServer:
             return _json(CITAS)
         if url.endswith("baja/citaPrevia"):
             CITAS.clear()
-            return _json({"response": "00"})
+            return _json({"respuesta": "00"})
         if "Clave2Request" in url:
             return _html('<html><body onload="x"><form name="redirectForm" method="post" '
                          'action="https://pasarela.clave.gob.es/Proxy2/ServiceProvider">'

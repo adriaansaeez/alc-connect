@@ -229,6 +229,7 @@ def reservar(client: HttpClient, servicio: str, fecha: date, hora: str, persona:
         raise UsageError("esa hora se acaba de ocupar; elige otra", hint="`citas horas` de nuevo")
     if result not in ("ok", "error_correo"):
         raise ApiShapeError(f"código de respuesta desconocido al reservar: {code!r}")
+    _remember(raw.get("localizador"), body, h["fecha"], slot["hora"])
     return {"enviado": True, "resultado": result, "cita": preview,
             "localizador": raw.get("localizador"), "pin": raw.get("pin"),
             "notice": ("No se pudo enviar el correo de confirmación; guarda el PIN de esta respuesta. "
@@ -263,9 +264,64 @@ def consultar(client: HttpClient, nif: str, pin: str, *, raw: bool = False) -> d
     return out
 
 
-def anular(client: HttpClient, nif: str, pin: str, *, fecha: date | None = None, hora: str | None = None,
-           confirmar: bool) -> dict:
-    """Anula una cita como el botón de la web (POST baja/citaPrevia con los datos de la propia cita)."""
+BOOKINGS_KEY = "citas-reservadas"
+BOOKINGS_TTL = 120 * 24 * 3600
+
+
+def _remember(localizador: str | None, body: dict, fecha_iso: str, hora: str) -> None:
+    """Guarda en local lo necesario para anular la cita solo con su localizador (sin DNI ni PIN)."""
+    if not localizador:
+        return
+    store = cache.load(NAMESPACE, BOOKINGS_KEY, BOOKINGS_TTL) or {}
+    store[localizador] = {k: body.get(k) for k in ("id_centro", "id_servicio", "id_periodo", "fecha", "hora_cita",
+                                                   "terminal", "email", "telefono_movil")} | {"fecha_iso": fecha_iso, "hora": hora}
+    cache.save(NAMESPACE, BOOKINGS_KEY, store)
+
+
+def _slot_free(client: HttpClient, b: dict) -> bool:
+    try:
+        raw = client.get_json(BASE + f"citaPrevia/disponible/horas/centro/{b['id_centro']}/servicio/{b['id_servicio']}/fecha/"
+                              f"{date.fromisoformat(b['fecha_iso']):%m%d%Y}", label="comprobar")
+        return any(str(h.get("hora_cita", ""))[:5] == b["hora"] for h in raw if isinstance(h, dict))
+    except Exception:  # noqa: BLE001
+        return False
+
+
+def _cancel(client: HttpClient, body: dict) -> dict:
+    raw = client.post_json(BASE + "baja/citaPrevia", body, label="anular", retry=False)
+    if isinstance(raw, dict) and "error" in raw:
+        raise UsageError("el servidor de citas no pudo anular la cita", extra={"servidor": raw["error"].get("literal_error")})
+    code = str((raw or {}).get("respuesta", (raw or {}).get("response", ""))) if isinstance(raw, dict) else ""
+    if code != "00":
+        raise UsageError("el servidor de citas no confirmó la anulación", extra={"respuesta": raw})
+    return raw
+
+
+def anular(client: HttpClient, *, localizador: str | None = None, nif: str | None = None, pin: str | None = None,
+           fecha: date | None = None, hora: str | None = None, confirmar: bool) -> dict:
+    """Anula una cita como el botón de la web: POST baja/citaPrevia con los datos del hueco (centro, servicio,
+    periodo, fecha, hora, terminal) y el correo. El servidor no pide DNI ni PIN para esto; el CLI los usa solo
+    para encontrar esos datos (consultando la cita) cuando no tiene la reserva guardada por su localizador.
+    Respuesta real (8 dic 2026): {"respuesta": "00"}."""
+    if localizador:
+        store = cache.load(NAMESPACE, BOOKINGS_KEY, BOOKINGS_TTL) or {}
+        b = store.get(localizador)
+        if b is None:
+            raise UsageError("no tengo guardada ninguna reserva con ese localizador en este equipo",
+                             hint="anúlala con --nif y --pin")
+        body = {k: b.get(k) for k in ("id_centro", "id_servicio", "id_periodo", "fecha", "hora_cita", "terminal",
+                                      "email", "telefono_movil")}
+        cita = {"fecha": b["fecha_iso"], "hora": b["hora"], "servicio": b["id_servicio"], "centro": b["id_centro"],
+                "localizador": localizador}
+        if not confirmar:
+            return {"enviado": False, "cita": cita,
+                    "notice": "Simulación: no se ha anulado. Repite con --confirmar cuando la persona lo apruebe."}
+        raw = _cancel(client, body)
+        store.pop(localizador, None)
+        cache.save(NAMESPACE, BOOKINGS_KEY, store)
+        return {"enviado": True, "cita": cita, "anulada": _slot_free(client, b), "respuesta": raw}
+    if not (nif and pin):
+        raise UsageError("indica --localizador, o --nif y --pin")
     items = _query(client, nif, pin)
     if fecha:
         items = [c for c in items if (c.get("fecha_ddmmaaaa") or "") in (fecha.strftime("%d/%m/%y"), fecha.strftime("%d/%m/%Y"))
@@ -283,9 +339,7 @@ def anular(client: HttpClient, nif: str, pin: str, *, fecha: date | None = None,
     if not confirmar:
         return {"enviado": False, "cita": _norm_cita(c),
                 "notice": "Simulación: no se ha anulado. Repite con --confirmar cuando la persona lo apruebe."}
-    raw = client.post_json(BASE + "baja/citaPrevia", body, label="anular", retry=False)
-    if isinstance(raw, dict) and "error" in raw:
-        raise UsageError("el servidor de citas no pudo anular la cita", extra={"servidor": raw["error"].get("literal_error")})
+    raw = _cancel(client, body)
     still = [x for x in _query_or_empty(client, nif, pin)
              if x.get("fecha") == c.get("fecha") and x.get("hora_cita") == c.get("hora_cita")]
     return {"enviado": True, "cita": _norm_cita(c), "anulada": not still, "respuesta": raw}

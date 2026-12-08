@@ -76,8 +76,8 @@ def c_citas_consultar(a):
 
 def c_citas_anular(a):
     cl = make_client()
-    return _wrap(citas.anular(cl, a.nif, a.pin, fecha=parse_date(a.fecha) if a.fecha else None, hora=a.hora,
-                              confirmar=a.confirmar), cl)
+    return _wrap(citas.anular(cl, localizador=a.localizador, nif=a.nif, pin=a.pin,
+                              fecha=parse_date(a.fecha) if a.fecha else None, hora=a.hora, confirmar=a.confirmar), cl)
 
 
 def c_tramites(a):
@@ -148,7 +148,7 @@ def build_parser() -> argparse.ArgumentParser:
     x.set_defaults(func=c_citas_horas)
     x = with_service(csub.add_parser("proxima", help="el primer día con hueco y sus horas"))
     x.set_defaults(func=c_citas_proxima)
-    x = with_service(csub.add_parser("reservar", help="[experimental] pedir una cita; sin --confirmar solo simula"))
+    x = with_service(csub.add_parser("reservar", help="pedir una cita (devuelve PIN y localizador); sin --confirmar solo simula"))
     x.add_argument("-f", "--fecha", required=True)
     x.add_argument("--hora", required=True, help="HH:MM, una de las que da `citas horas`")
     x.add_argument("--nif", required=True, help="DNI/NIE")
@@ -164,9 +164,10 @@ def build_parser() -> argparse.ArgumentParser:
     x.add_argument("--pin", required=True)
     x.add_argument("--crudo", action="store_true", help="incluye la respuesta completa del servidor")
     x.set_defaults(func=c_citas_consultar)
-    x = csub.add_parser("anular", help="[experimental] anular una cita; sin --confirmar solo simula")
-    x.add_argument("--nif", required=True)
-    x.add_argument("--pin", required=True)
+    x = csub.add_parser("anular", help="anular una cita (por localizador, o con NIF y PIN); sin --confirmar solo simula")
+    x.add_argument("--localizador", default=None, help="el que devolvió `citas reservar` en este equipo; no hace falta DNI")
+    x.add_argument("--nif", default=None)
+    x.add_argument("--pin", default=None)
     x.add_argument("-f", "--fecha", default=None, help="si tienes varias citas")
     x.add_argument("--hora", default=None)
     x.add_argument("--confirmar", action="store_true", help="anula la cita de verdad")
