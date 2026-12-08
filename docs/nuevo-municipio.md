@@ -18,3 +18,9 @@ Si una plataforma se repite (p. ej. QSIGE en varias citas previas), muévela a `
 Ya hay módulos de plataforma en `alc_connect.plataformas`: `gestiona` (cualquier sede `*.sedelectronica.es`:
 catálogo, cita previa sin identificación, tablón, carpeta con Cl@ve) y `wordpress` (noticias y agenda). Para un
 municipio con Gestiona basta copiar `municipios/monforte/` y cambiar `SEDE`, `WEB` y los datos de contacto.
+
+Para una sede TAO/T-Systems (`sede.<municipio>.es/sta`) usa `plataformas.sta`: Novelda y Aspe son solo una
+`sta.Sede(...)` con sus códigos de página (mira los enlaces `PAGE_CODE=` de la portada de la sede: Novelda usa
+`DATOS_HABITANTE`, Aspe `OVC_DATOS_HABITANTE`). Lee las fichas de trámite en las dos maquetaciones (clásica y "sta2").
+Para reservas deportivas Deporsite/T-Innova (`<municipio>.deporsite.net`) usa `plataformas.deporsite`: basta con los
+ids de deporte (abre la página de reserva y mira el valor de `#deporte`).

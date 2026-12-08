@@ -42,6 +42,7 @@ members = ["municipios/*", "general/*"]
 [tool.uv.sources]
 alc-novelda = { workspace = true }
 alc-base = { workspace = true }
+alc-aspe = { workspace = true }
 alc-alicante = { workspace = true }
 alc-monforte = { workspace = true }
 
@@ -50,6 +51,7 @@ dev = [
     "pytest>=8.3",
     "alc-novelda",
     "alc-base",
+    "alc-aspe",
     "alc-alicante",
     "alc-monforte",
 ]
