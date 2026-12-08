@@ -14,3 +14,7 @@
 
 Si una plataforma se repite (p. ej. QSIGE en varias citas previas), muévela a `alc_connect.core` o a un paquete
 `alc-plataforma-*` y deja en cada municipio solo la configuración (URL base, ids).
+
+Ya hay módulos de plataforma en `alc_connect.plataformas`: `gestiona` (cualquier sede `*.sedelectronica.es`:
+catálogo, cita previa sin identificación, tablón, carpeta con Cl@ve) y `wordpress` (noticias y agenda). Para un
+municipio con Gestiona basta copiar `municipios/monforte/` y cambiar `SEDE`, `WEB` y los datos de contacto.
