@@ -99,6 +99,8 @@ def test_estado_clave_funciona(run_cli, server):
     assert code == 0 and out["funciona"] is True and out["error"] is None
     post = [c for c in server.calls if "pasarela" in c[1]][0]
     assert post[0] == "POST" and b"SAMLRequest=UEVQRQ%3D%3D" in post[2]
+    headers = {k.lower(): v for k, v in post[3].items()}
+    assert headers["origin"] == "https://sede.aspe.es" and "Clave2Request" in headers["referer"]
 
 
 def test_estado_clave_error(run_cli, server):
@@ -216,4 +218,5 @@ def test_live_catalogo_deportes_y_clave():
     assert ficha["campos"].get("nivel_identificacion")
     dep = DEPORSITE.disponibilidad(cl, "tenis", date.today(), todas=True)
     assert dep["pistas"] and all(p["franjas"] for p in dep["pistas"])
-    assert SEDE.estado_clave(cl)["http_status"] < 500
+    clave = SEDE.estado_clave(cl)
+    assert isinstance(clave["funciona"], bool) and (clave["funciona"] or clave["explicacion"])

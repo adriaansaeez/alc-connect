@@ -242,7 +242,8 @@ class Sede:
     def estado_clave(self, client: HttpClient) -> dict:
         """Comprueba si el acceso con Cl@ve funciona: pide a la sede la petición SAML y la entrega a la pasarela
         Cl@ve, como haría el navegador, y mira si la pasarela muestra la pantalla de elegir método o un error. No
-        identifica a nadie ni guarda nada."""
+        identifica a nadie ni guarda nada. Manda Referer y Origin de la sede como el navegador: sin ellos la
+        pasarela no puede comprobar el dominio del proveedor y contesta «invalid.sp.domain» aunque Cl@ve funcione."""
         urls = self.private_urls(self.clave_test_page)
         page = client.get_text(urls["clave"], label="clave-peticion")
         action = re.search(r'<form[^>]*action="([^"]+)"', page)
@@ -252,6 +253,7 @@ class Sede:
             raise ApiShapeError("la sede no devolvió el formulario SAML hacia Cl@ve")
         resp = client.request("POST", action.group(1),
                               form={"SAMLRequest": saml.group(1), "RelayState": relay.group(1) if relay else ""},
+                              headers={"Referer": urls["clave"], "Origin": self.root},
                               label="clave-pasarela", check=False)
         flat = re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", resp.text))
         code = re.search(r"\b(\d{6})\s*-\s*([a-z]+(?:\.[a-z]+)+)", flat)
