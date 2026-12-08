@@ -73,8 +73,8 @@ def test_banner_solo_en_terminal(capsys, monkeypatch):
 
 def test_banner_truecolor_y_256(monkeypatch):
     from alc_connect import banner
-    from alc_connect.banner_art import ROWS
+    from alc_connect.banner_art import PIXELS
     tc = banner.art("truecolor", 200)
-    assert len(tc) == len(ROWS) and "38;2;" in tc[0]
+    assert len(tc) == len(PIXELS) // 2 and "38;2;" in tc[0]
     assert "38;5;" in banner.art("256", 200)[0]
     assert banner.art("truecolor", 10) == []  # terminal demasiado estrecha: sin dibujo

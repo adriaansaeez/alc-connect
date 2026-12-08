@@ -45,11 +45,11 @@ ayuntamientos que no usas, cada municipio se actualiza por separado y el router 
 También puedes instalar un municipio sin el router:
 `uv tool install "alc-novelda @ git+https://github.com/adriaansaeez/alc-connect#subdirectory=municipios/novelda"`.
 
-En una terminal, `alc` sin argumentos muestra un banner con el castillo de Santa Bárbara, las palmeras y las ondas
-de la Explanada (dibujado y convertido a medios bloques de color por `scripts/make_banner.py`, que también convierte
-cualquier imagen: `uv run --with pillow scripts/make_banner.py --imagen foto.png`). Solo aparece para personas: en
-una tubería o para un agente la salida sigue siendo JSON puro. `NO_COLOR=1` lo deja en ASCII y `ALC_NO_BANNER=1`
-lo quita.
+En una terminal, `alc` sin argumentos muestra el rótulo y, debajo, un dibujo de pixel art sin fondo con el azul y
+blanco de la bandera de Alicante: la Senyera, el castillo de Santa Bárbara, la playa con palmeras, la uva del
+Vinalopó y el turrón de Xixona. Está en `scripts/make_banner.py` (que también convierte cualquier imagen a la misma
+paleta: `uv run --with pillow scripts/make_banner.py --imagen logo.png`). Solo aparece para personas: en una tubería
+o para un agente la salida sigue siendo JSON puro. `NO_COLOR=1` lo deja sin color y `ALC_NO_BANNER=1` lo quita.
 
 ## Inicio rápido (Novelda)
 

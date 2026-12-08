@@ -1,28 +1,30 @@
-"""Banner y ayuda «bonita» para la terminal. Solo se muestra a personas: cuando stdout es una terminal (nunca en
-una tubería ni para un agente, que siempre reciben JSON). Respeta NO_COLOR y ALC_NO_BANNER."""
+"""Banner para la terminal: rótulo, subtítulo y, debajo, el dibujo de Alicante sin fondo (se ve el de la terminal),
+en el azul y blanco de la bandera de Alicante con la Senyera. Solo se muestra a personas: cuando stdout es una
+terminal (nunca en una tubería ni para un agente, que siempre reciben JSON). Respeta NO_COLOR y ALC_NO_BANNER."""
 
 import os
 import shutil
 import sys
 
-from .banner_art import ROWS, WIDTH
+from .banner_art import PALETTE, PIXELS
 
 RESET = "\x1b[0m"
 BOLD = "\x1b[1m"
 DIM = "\x1b[2m"
+BLUE = PALETTE["b"]
+WHITE = PALETTE["W"]
 
-# Letras de 5 filas para el rótulo (solo las que hacen falta).
+# Letras de pixel art de 3 líneas (6 píxeles de alto) para el rótulo.
 FONT = {
-    "A": [" ▄▀▀▄ ", " █▄▄█ ", " █  █ "],
-    "L": [" █    ", " █    ", " █▄▄▄ "],
-    "C": [" ▄▀▀▀ ", " █    ", " ▀▄▄▄ "],
-    "O": [" ▄▀▀▄ ", " █  █ ", "  ▀▀  "],
-    "N": [" █▄ █ ", " █ ▀█ ", " █  █ "],
-    "E": [" █▀▀▀ ", " █▀▀  ", " █▄▄▄ "],
-    "T": [" ▀█▀ ", "  █  ", "  █  "],
+    "A": ["▄▀▀▀▄", "█▀▀▀█", "▀   ▀"],
+    "L": ["█    ", "█    ", "▀▀▀▀▀"],
+    "C": ["▄▀▀▀▀", "█    ", "▀▄▄▄▄"],
+    "O": ["▄▀▀▀▄", "█   █", "▀▄▄▄▀"],
+    "N": ["█▄  █", "█ ▀▄█", "▀   ▀"],
+    "E": ["█▀▀▀▀", "█▀▀▀ ", "▀▀▀▀▀"],
+    "T": ["▀▀█▀▀", "  █  ", "  ▀  "],
     " ": ["  ", "  ", "  "],
 }
-FONT["O"] = [" ▄▀▀▄ ", " █  █ ", " ▀▄▄▀ "]
 
 
 def wants_banner(stream=None) -> bool:
@@ -53,65 +55,70 @@ def _bg(c, mode):
     return f"\x1b[48;2;{c[0]};{c[1]};{c[2]}m" if mode == "truecolor" else f"\x1b[48;5;{_rgb256(*c)}m"
 
 
-def _cells(row: str):
-    for i in range(0, len(row), 12):
-        h = row[i:i + 12]
-        yield tuple(int(h[j:j + 2], 16) for j in (0, 2, 4)), tuple(int(h[j:j + 2], 16) for j in (6, 8, 10))
-
-
-RAMP = " .:-=+*#%@"
-
-
 def art(mode: str | None = None, max_width: int | None = None) -> list[str]:
+    """El dibujo en medios bloques: arriba y abajo de cada celda son dos píxeles; "." es transparente."""
     mode = mode or color_mode()
     max_width = max_width or shutil.get_terminal_size((80, 24)).columns
-    if max_width < WIDTH:
+    width = len(PIXELS[0])
+    if max_width < width:
         return []
     lines = []
-    for row in ROWS:
+    for y in range(0, len(PIXELS), 2):
+        top, bottom = PIXELS[y], PIXELS[y + 1]
         out, prev = [], None
-        for top, bottom in _cells(row):
+        for t, b in zip(top, bottom):
             if mode == "none":
-                lum = (0.3 * (top[0] + bottom[0]) + 0.59 * (top[1] + bottom[1]) + 0.11 * (top[2] + bottom[2])) / 510
-                out.append(RAMP[min(len(RAMP) - 1, int(lum * len(RAMP)))])
+                out.append(" " if t == "." and b == "." else ("█" if t != "." and b != "." else ("▀" if t != "." else "▄")))
                 continue
-            code = _fg(top, mode) + _bg(bottom, mode)
-            out.append(("" if code == prev else code) + "▀")
+            if t == "." and b == ".":
+                code, ch = RESET, " "
+            elif b == ".":
+                code, ch = RESET + _fg(PALETTE[t], mode), "▀"
+            elif t == ".":
+                code, ch = RESET + _fg(PALETTE[b], mode), "▄"
+            else:
+                code, ch = _fg(PALETTE[t], mode) + _bg(PALETTE[b], mode), "▀"
+            out.append(("" if code == prev else code) + ch)
             prev = code
-        lines.append("".join(out) + (RESET if mode != "none" else ""))
+        lines.append("".join(out).rstrip() + (RESET if mode != "none" else ""))
     return lines
 
 
 def title(text: str = "ALC CONNECT", mode: str | None = None) -> list[str]:
+    """El rótulo: «ALC» en azul de Alicante y «CONNECT» en blanco."""
     mode = mode or color_mode()
-    rows = ["".join(FONT[ch][i] for ch in text) for i in range(3)]
-    if mode == "none":
-        return rows
-    # degradado del rótulo: del azul del mar al naranja del atardecer
-    a, b = (64, 160, 230), (255, 150, 70)
-    out = []
-    for r in rows:
-        n = max(1, len(r) - 1)
-        out.append(BOLD + "".join(_fg(tuple(round(a[k] + (b[k] - a[k]) * i / n) for k in range(3)), mode) + ch
-                                  for i, ch in enumerate(r)) + RESET)
-    return out
+    rows = []
+    for i in range(3):
+        parts = []
+        for w_i, word in enumerate(text.split(" ")):
+            glyphs = " ".join(FONT[ch][i] for ch in word)
+            if mode != "none":
+                glyphs = BOLD + _fg(BLUE if w_i == 0 else WHITE, mode) + glyphs + RESET
+            parts.append(glyphs)
+        rows.append("   ".join(parts))
+    return rows
+
+
+def _visible_len(s: str) -> int:
+    import re
+    return len(re.sub(r"\x1b\[[0-9;]*m", "", s))
 
 
 def render(subtitle: str = "Trámites de los ayuntamientos de Alicante, desde la terminal") -> str:
     mode = color_mode()
-    lines = art(mode)
-    width = WIDTH if lines else 0
-    t = title(mode=mode)
-    pad = " " * max(0, (width - len(title(mode="none")[0])) // 2)
-    sub_pad = " " * max(0, (width - len(subtitle)) // 2)
-    dim = DIM if mode != "none" else ""
+    width = min(len(PIXELS[0]), shutil.get_terminal_size((80, 24)).columns)
     reset = RESET if mode != "none" else ""
-    return "\n".join([*lines, "", *(pad + r for r in t), sub_pad + dim + subtitle + reset, ""])
+    dim = DIM if mode != "none" else ""
+    t = title(mode=mode)
+    pad = " " * max(0, (width - _visible_len(t[0])) // 2)
+    sub_pad = " " * max(0, (width - len(subtitle)) // 2)
+    rule = ("" if mode == "none" else _fg(PALETTE["B"], mode)) + "─" * width + reset
+    return "\n".join(["", *(pad + r for r in t), "", sub_pad + dim + subtitle + reset, "", *art(mode), rule, ""])
 
 
 def accent(text: str) -> str:
     mode = color_mode()
-    return text if mode == "none" else _fg((255, 170, 80), mode) + BOLD + text + RESET
+    return text if mode == "none" else _fg(BLUE, mode) + BOLD + text + RESET
 
 
 def dim(text: str) -> str:
