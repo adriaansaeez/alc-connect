@@ -233,6 +233,8 @@ CLAVE_ERRORS = {
     "202002": "La pasarela Cl@ve no reconoce el certificado con el que la sede firma la petición (suele pasar cuando "
               "el ayuntamiento renueva su sello y no lo da de alta en Cl@ve). Es un problema del ayuntamiento: mientras "
               "dure, entra con certificado digital.",
+    "invalid.sp.domain": "La pasarela Cl@ve no tiene dado de alta el dominio de la sede de Novelda como proveedor de "
+                         "servicio. Es un problema del ayuntamiento: mientras dure, entra con certificado digital.",
 }
 
 
@@ -250,11 +252,15 @@ def estado_clave(client: HttpClient) -> dict:
     resp = client.request("POST", action.group(1), form={"SAMLRequest": saml.group(1), "RelayState": relay.group(1) if relay else ""},
                           label="clave-pasarela", check=False)
     body = resp.text
-    code = re.search(r"\b(\d{6})\s*-\s*([\w.]+)", body)
-    ok = resp.status < 400 and not code and "Se ha producido un error" not in body
+    flat = re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", body))
+    code = re.search(r"\b(\d{6})\s*-\s*([a-z]+(?:\.[a-z]+)+)", flat)
+    named = code or re.search(r"\b([a-z]+(?:\.[a-z]+){2,})\b", flat)
+    ok = resp.status < 400 and not named and "Se ha producido un error" not in flat
     out = {"metodo": "clave", "funciona": ok, "pasarela": action.group(1), "http_status": resp.status,
-           "codigo_error": code.group(1) if code else None, "error": code.group(2) if code else None}
+           "codigo_error": code.group(1) if code else None,
+           "error": (code.group(2) if code else named.group(1)) if named else None}
     if not ok:
-        out["explicacion"] = CLAVE_ERRORS.get(out["codigo_error"] or "", "La pasarela Cl@ve devolvió un error.")
+        out["explicacion"] = (CLAVE_ERRORS.get(out["codigo_error"] or "") or CLAVE_ERRORS.get(out["error"] or "")
+                              or "La pasarela Cl@ve devolvió un error.")
         out["alternativa"] = {"metodo": "certificado", "url": urls["certificado"]}
     return out

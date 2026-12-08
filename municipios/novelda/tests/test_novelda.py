@@ -182,3 +182,10 @@ def test_estado_clave_detecta_error_de_pasarela(run_cli, server):
     assert "certificado" in out["explicacion"] and out["alternativa"]["metodo"] == "certificado"
     method, url, data = server.calls[-1]
     assert method == "POST" and b"SAMLRequest=UEVQRQ%3D%3D" in data and b"RelayState=_abc" in data
+
+
+def test_estado_clave_error_sin_codigo(run_cli, server):
+    server.clave_body = "<html><body>Se ha producido un error... <p>invalid.sp.domain</p> Por favor</body></html>"
+    code, out, _ = run_cli("sede", "estado-clave")
+    assert code == 0 and out["funciona"] is False and out["codigo_error"] is None
+    assert out["error"] == "invalid.sp.domain" and "dominio" in out["explicacion"]

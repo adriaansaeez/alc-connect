@@ -68,8 +68,8 @@ class FakeServer:
                          '<input type="HIDDEN" name="SAMLRequest" value="UEVQRQ=="/>'
                          '<input type="HIDDEN" name="RelayState" value="_abc"/></form></body></html>')
         if "pasarela.clave.gob.es" in url:
-            return _html("<html><body>Se ha producido un error... 202002 - invalid.connector.samlrequest - Error"
-                         "</body></html>", status=500)
+            return _html(getattr(self, "clave_body", None) or "<html><body>Se ha producido un error... 202002 - "
+                         "invalid.connector.samlrequest - Error</body></html>", status=500)
         if "PTS_CATSERV&DETALLE" in url:
             return _html((FIX / "detalle.html").read_text())
         if "PTS_CATSERV" in url:
