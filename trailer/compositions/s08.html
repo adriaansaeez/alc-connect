@@ -1,0 +1,51 @@
+<template>
+  <style>
+    #root { position: absolute; inset: 0; background: var(--bg); overflow: hidden; }
+    #s08-title { position: absolute; left: 0; width: 100%; top: 90px; text-align: center; font-size: 104px; }
+    #s08-title2 { position: absolute; left: 0; width: 100%; top: 90px; text-align: center; font-size: 104px; }
+    #s08-msg { position: absolute; left: 610px; top: 300px; font-size: 32px; max-width: 700px; }
+    #s08-msg .linkcard { border-color: #fff; color: #fff; display: flex; align-items: center; gap: 14px; }
+    #s08-msg .linkcard img { width: 34px; height: 34px; filter: invert(1); }
+    #s08-pack { position: absolute; left: 760px; top: 330px; width: 400px; height: 150px; background: #fff; border: 2px solid var(--line);
+      border-radius: 22px; display: grid; place-items: center; box-shadow: 0 20px 40px rgba(11,27,51,.12); }
+    #s08-lines { position: absolute; left: 0; top: 0; }
+    .s08-ag { position: absolute; top: 700px; width: 300px; text-align: center; font: 800 34px var(--sans); color: var(--ink); }
+    .s08-ag .ico { width: 150px; height: 150px; margin: 0 auto 18px; border-radius: 36px; background: #fff; border: 2px solid var(--line);
+      display: grid; place-items: center; position: relative; overflow: hidden; }
+    .s08-ag .ico img { width: 96px; height: 96px; }
+    .s08-ag .ok { position: absolute; right: -6px; top: -6px; width: 60px; height: 60px; border-radius: 50%; background: var(--blue); color: #fff;
+      display: grid; place-items: center; font: 900 34px var(--sans); border: 5px solid var(--bg); }
+  </style>
+  <div id="root" data-composition-id="s08" data-width="1920" data-height="1080">
+    <div id="s08-title" class="big">Pásaselo a <b>tu agente.</b></div>
+    <div id="s08-title2" class="big">Lo entiende. <b>Lo usa.</b></div>
+    <div id="s08-msg" class="bub me">Usa esto:<div class="linkcard"><img src="assets/img/github.svg" alt="">github.com/adriaansaeez/alc-connect</div></div>
+    <div id="s08-pack"><svg id="s08-mini"></svg></div>
+    <svg id="s08-lines" width="1920" height="1080"></svg>
+    <div class="s08-ag" style="left:420px"><div class="ico" style="background:#f3efec"><img src="assets/img/instinct.png" alt="" style="width:150px;height:150px"></div>Instinct</div>
+    <div class="s08-ag" style="left:780px"><div class="ico"><img src="assets/img/muse-color.svg" alt=""></div>Muse</div>
+    <div class="s08-ag" style="left:1140px"><div class="ico"><img src="assets/img/claude-color.svg" alt=""></div>Claude</div>
+    <div class="s08-ag" style="left:1500px"><div class="ico"><img src="assets/img/grok.svg" alt=""></div>Grok</div>
+  </div>
+  <script>
+    (() => {
+      ALCH.banner(document.getElementById("s08-mini"), 4.4);
+      document.querySelectorAll(".s08-ag .ico").forEach((ic) => { const o = document.createElement("div"); o.className = "ok"; o.textContent = "✓"; ic.parentNode.style.position = "absolute"; ic.appendChild(o); });
+      const svg = document.getElementById("s08-lines"); const ns = "http://www.w3.org/2000/svg";
+      const xs = [420, 780, 1140, 1500];
+      const paths = xs.map((x) => { const p = document.createElementNS(ns, "path"); p.setAttribute("d", `M960 480 C960 600 ${x} 580 ${x} 690`); p.setAttribute("fill", "none"); p.setAttribute("stroke", "#408ce6"); p.setAttribute("stroke-width", 5); p.setAttribute("pathLength", 100); p.setAttribute("stroke-dasharray", "100 120"); svg.appendChild(p); return p; });
+      const tl = gsap.timeline({ paused: true });
+      tl.fromTo("#s08-title", { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: 0.35, ease: "power3.out" }, 0.1);
+      tl.to("#s08-title", { opacity: 0, y: -20, duration: 0.25 }, 3.3);
+      tl.fromTo("#s08-title2", { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: 0.35, ease: "power3.out" }, 3.5);
+      tl.fromTo("#s08-msg", { opacity: 0, y: 40, scale: 0.9 }, { opacity: 1, y: 0, scale: 1, duration: 0.3, ease: "back.out(1.7)" }, 0.4);
+      // el mensaje se convierte en el paquete de ALC Connect
+      tl.to("#s08-msg", { opacity: 0, scale: 0.7, duration: 0.25, ease: "power2.in" }, 1.3);
+      tl.fromTo("#s08-pack", { opacity: 0, scale: 0.6 }, { opacity: 1, scale: 1, duration: 0.3, ease: "back.out(2)" }, 1.45);
+      tl.fromTo(".s08-ag", { opacity: 0, y: 40, xPercent: -50 }, { opacity: 1, y: 0, xPercent: -50, duration: 0.3, stagger: 0.08, ease: "power3.out" }, 0.6);
+      paths.forEach((p, i) => tl.fromTo(p, { attr: { "stroke-dashoffset": 110 } }, { attr: { "stroke-dashoffset": 0 }, duration: 0.45, ease: "power2.inOut" }, 1.8 + i * 0.12));
+      tl.fromTo(".s08-ag .ok", { scale: 0, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.25, stagger: 0.25, ease: "back.out(3)" }, 2.4);
+      window.__timelines["s08"] = tl;
+    })();
+  </script>
+</template>

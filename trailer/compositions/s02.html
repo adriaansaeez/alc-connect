@@ -1,0 +1,113 @@
+<template>
+  <style>
+    #root { position: absolute; inset: 0; background: var(--bg); overflow: hidden; }
+    #s02-root .menu { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px 18px; padding: 22px; font-size: 17px; color: var(--blue); }
+    #s02-root .menu span { text-decoration: underline; }
+    #s02-root .menu span.hit { background: var(--sky); }
+    #s02-root .crumb { padding: 18px 26px 6px; font-size: 16px; color: var(--muted); }
+    #s02-root .h { padding: 6px 26px; font-size: 27px; font-weight: 800; line-height: 1.2; }
+    #s02-root .list { padding: 8px 26px; font-size: 18px; line-height: 1.9; color: var(--blue); text-decoration: underline; }
+    #s02-root .legal { padding: 20px 28px; font-size: 17px; line-height: 1.65; color: #334; text-align: justify; }
+    #s02-root .form { display: grid; grid-template-columns: 1fr 1fr; gap: 12px 22px; padding: 22px 26px; }
+    #s02-root .f { font-size: 15px; font-weight: 600; }
+    #s02-root .f em { color: var(--red); font-style: normal; }
+    #s02-root .f div { margin-top: 5px; height: 30px; border: 2px solid var(--line); border-radius: 6px; }
+    #s02-root .pdf { padding: 34px 40px; font-size: 15px; line-height: 1.6; }
+    #s02-root .pdf .box { border: 1.5px solid #556; height: 26px; margin: 6px 0; }
+    #s02-root .dd { padding: 14px 20px; font-size: 18px; line-height: 2; }
+    #s02-root .dd div:nth-child(odd) { background: #f3f6fa; }
+    #s02-modal { position: absolute; left: 660px; top: 380px; width: 600px; z-index: 30; }
+    #s02-modal .body { padding: 34px; font-size: 30px; font-weight: 700; text-align: center; }
+    #s02-modal .body small { display: block; font-size: 20px; font-weight: 500; color: var(--muted); margin-top: 12px; }
+    #s02-count { position: absolute; right: 60px; top: 50px; z-index: 40; background: var(--ink); color: #fff; border-radius: 18px;
+      padding: 18px 26px; font: 600 22px var(--sans); display: flex; gap: 28px; }
+    #s02-count b { font: 800 44px var(--mono); display: block; }
+    .s02-word { position: absolute; z-index: 35; font-size: 120px; }
+    #s02-dim { position: absolute; inset: 0; background: rgba(245, 247, 251, 0.86); z-index: 45; }
+    #s02-q { position: absolute; left: 0; width: 100%; top: 420px; text-align: center; font-size: 150px; z-index: 46; }
+  </style>
+  <div id="root" data-composition-id="s02" data-width="1920" data-height="1080">
+   <div id="s02-root">
+    <div id="s02-w1" class="win" data-layout-ignore style="left:120px;top:150px;width:900px;height:560px">
+      <div class="bar"><i></i><i></i><i></i>Sede electrónica · Ayuntamiento</div>
+      <div class="menu" id="s02-menu"></div>
+    </div>
+    <div id="s02-w2" class="win" data-layout-ignore style="left:560px;top:230px;width:860px;height:520px">
+      <div class="bar"><i></i><i></i><i></i>Catálogo de procedimientos</div>
+      <div class="crumb">Inicio › Ciudadanía › Población y demarcación territorial › Padrón municipal › Certificaciones</div>
+      <div class="h">Expedición de certificados y volantes de empadronamiento e inscripción padronal (individual, colectivo, histórico)</div>
+      <div class="list">Solicitud genérica de certificación<br>Volante de empadronamiento (sin firma)<br>Certificado con firma electrónica (CSV)<br>Hoja padronal: altas, bajas y modificaciones<br>Renovación de inscripción (ENCSARP)</div>
+    </div>
+    <div id="s02-w3" class="win" data-layout-ignore style="left:980px;top:120px;width:820px;height:640px">
+      <div class="bar"><i></i><i></i><i></i>Normativa y requisitos</div>
+      <div style="height:588px;overflow:hidden"><div class="legal" id="s02-legal"></div></div>
+    </div>
+    <div id="s02-w4" class="win" data-layout-ignore style="left:240px;top:330px;width:960px;height:680px">
+      <div class="bar"><i></i><i></i><i></i>Formulario de solicitud · Paso 1 de 5</div>
+      <div class="form" id="s02-form"></div>
+    </div>
+    <div id="s02-w5" class="win" data-layout-ignore style="left:1180px;top:300px;width:560px;height:700px">
+      <div class="bar"><i></i><i></i><i></i>modelo_solicitud.pdf · <span id="s02-page">1</span> de 4</div>
+      <div class="pdf"><b>SOLICITUD DE CERTIFICACIÓN PADRONAL</b><br>D./Dª<div class="box"></div>con DNI/NIE/Pasaporte nº<div class="box"></div>en calidad de interesado / representante legal<div class="box"></div>SOLICITA la expedición de<div class="box"></div><div class="box"></div>a efectos de<div class="box"></div>Firma del interesado:<div class="box" style="height:80px"></div></div>
+    </div>
+    <div id="s02-w6" class="win" data-layout-ignore style="left:420px;top:210px;width:760px;height:470px">
+      <div class="bar"><i></i><i></i><i></i>Tipo de documento acreditativo *</div>
+      <div class="dd"><div>Seleccione una opción…</div><div>Documento Nacional de Identidad (DNI)</div><div>Número de Identidad de Extranjero (NIE)</div><div>Pasaporte</div><div>Tarjeta de residencia de familiar de ciudadano UE</div><div>Otros documentos acreditativos de identidad</div></div>
+    </div>
+    <div id="s02-modal" class="win" data-layout-ignore>
+      <div class="bar" style="background:var(--red)">Aviso</div>
+      <div class="body">Su sesión ha caducado.<small>Vuelva a identificarse para continuar con el trámite.</small></div>
+    </div>
+    <div id="s02-count"><div>Clics<b id="s02-c1">0</b></div><div>Pestañas<b id="s02-c2">1</b></div><div>Minutos<b id="s02-c3">0</b></div></div>
+    <div data-layout-allow-overlap class="big s02-word" id="s02-j1" style="left:120px;top:770px">Interesado.</div>
+    <div data-layout-allow-overlap class="big s02-word" id="s02-j2" style="left:420px;top:90px">Expediente.</div>
+    <div data-layout-allow-overlap class="big s02-word" id="s02-j3" style="left:100px;top:60px">Solicitud genérica.</div>
+    <div data-layout-allow-overlap class="big s02-word" id="s02-j4" style="left:1100px;top:830px">Volante.</div>
+    <svg id="s02-cur" class="cursor" viewBox="0 0 24 24"><path d="M3 2l7 19 2.6-7.6L20 11z" fill="#0b1b33" stroke="#fff" stroke-width="1.6" stroke-linejoin="round"/></svg>
+    <div id="s02-dim"></div>
+    <div id="s02-q" class="big">¿Por dónde <b>se empieza?</b></div>
+   </div>
+  </div>
+  <script>
+    (() => {
+      const links = ["Tributos","Padrón","Registro","Urbanismo","Licencias","Sanciones","Contratación","Empleo público","Subvenciones","Tablón de edictos","Perfil del contratante","Transparencia","Población y demarcación","Cita previa","Notificaciones","Carpeta ciudadana","Catálogo de procedimientos","Validación de documentos","Pago de tasas","Bienestar social","Medio ambiente","Cementerio","Mercados","Ocupación vía pública","Instancia general","Quejas y sugerencias","Calendario de días inhábiles","Normativa","Declaración responsable","Certificados","Representación","Facturas","Interesados","Expedientes","Seguridad","Accesibilidad","Ayuda","Requisitos técnicos","Firma electrónica","Mapa web"];
+      const menu = document.getElementById("s02-menu");
+      links.forEach((t, i) => { const s = document.createElement("span"); s.textContent = t; if (i === 12) s.className = "hit"; menu.appendChild(s); });
+      const legal = "De conformidad con lo dispuesto en el artículo 16 de la Ley 7/1985, de 2 de abril, Reguladora de las Bases del Régimen Local, y en los artículos 53 a 69 del Reglamento de Población y Demarcación Territorial de las Entidades Locales, aprobado por Real Decreto 1690/1986, de 11 de julio, el Padrón municipal es el registro administrativo donde constan los vecinos del municipio. Sus datos constituyen prueba de la residencia en el municipio y del domicilio habitual en el mismo. Las certificaciones que de dichos datos se expidan tendrán carácter de documento público y fehaciente para todos los efectos administrativos. La persona interesada deberá acreditar su identidad mediante documento oficial en vigor y, en su caso, la representación con que actúa, de acuerdo con el artículo 5 de la Ley 39/2015, de 1 de octubre, del Procedimiento Administrativo Común de las Administraciones Públicas. ";
+      document.getElementById("s02-legal").textContent = legal.repeat(4);
+      const fields = ["Tipo de documento","Nº de documento","Primer apellido","Segundo apellido","Nombre","Fecha de nacimiento","Municipio de nacimiento","Provincia de nacimiento","País de nacimiento","Nacionalidad","Sexo","Nivel de estudios","Tipo de vía","Nombre de la vía","Número","Bloque / Portal","Escalera","Planta","Puerta","Código postal","Teléfono","Correo electrónico","Motivo de la solicitud"];
+      const form = document.getElementById("s02-form");
+      fields.forEach((t) => { const f = document.createElement("div"); f.className = "f"; f.innerHTML = t + " <em>*</em><div></div>"; form.appendChild(f); });
+
+      const tl = gsap.timeline({ paused: true });
+      const pop = (sel, at) => tl.fromTo(sel, { opacity: 0, scale: 0.94, y: 30 }, { opacity: 1, scale: 1, y: 0, duration: 0.3, ease: "power3.out" }, at);
+      ["#s02-w1","#s02-w2","#s02-w3","#s02-w4","#s02-w5","#s02-w6","#s02-modal"].forEach((s) => tl.set(s, { opacity: 0 }, 0));
+      pop("#s02-w1", 0.0); pop("#s02-w2", 1.4); pop("#s02-w3", 2.6); pop("#s02-w4", 4.4); pop("#s02-w5", 6.2); pop("#s02-w6", 7.6);
+      tl.fromTo("#s02-legal", { y: 0 }, { y: -1500, duration: 3.6, ease: "none" }, 2.8);
+      tl.fromTo("#s02-form .f em", { scale: 1 }, { scale: 1.6, color: "#da121a", duration: 0.12, stagger: 0.06, yoyo: true, repeat: 1 }, 4.8);
+      const pg = document.getElementById("s02-page"); const o = { p: 1 };
+      tl.fromTo(o, { p: 1 }, { p: 4, duration: 1.0, ease: "steps(3)", onUpdate: () => { pg.textContent = Math.round(o.p); } }, 6.6);
+      tl.fromTo("#s02-modal", { opacity: 0, scale: 0.8 }, { opacity: 1, scale: 1, duration: 0.25, ease: "back.out(2)" }, 8.9);
+      tl.fromTo("#s02-modal", { x: 0 }, { x: 14, duration: 0.05, yoyo: true, repeat: 7, ease: "none" }, 9.15);
+      // palabras de jerga, cada una sostenida al menos un compás
+      [["#s02-j1", 3.4], ["#s02-j2", 5.4], ["#s02-j3", 7.0], ["#s02-j4", 8.4]].forEach(([s, at]) => {
+        tl.fromTo(s, { opacity: 0, x: -40 }, { opacity: 1, x: 0, duration: 0.25, ease: "power3.out" }, at);
+        tl.to(s, { opacity: 0, duration: 0.2 }, at + 1.1);
+      });
+      // cursor: se mueve y hace clic donde abre la siguiente ventana
+      const cur = "#s02-cur";
+      tl.fromTo(cur, { x: 1900, y: 1000 }, { x: 560, y: 380, duration: 0.9, ease: "power2.inOut" }, 0.2);
+      const clickAt = (x, y, at) => { tl.to(cur, { x, y, duration: 0.45, ease: "power2.inOut" }, at - 0.45); tl.to(cur, { scale: 0.8, duration: 0.06, yoyo: true, repeat: 1 }, at); };
+      [[600, 395, 1.2], [700, 560, 2.4], [1200, 400, 3.3], [520, 520, 5.2], [880, 600, 5.7], [600, 760, 6.1], [1400, 700, 7.0], [700, 420, 7.9], [760, 470, 8.4], [960, 560, 9.6]].forEach(([x, y, at]) => clickAt(x, y, at));
+      // contador
+      ALCH.count(tl, document.getElementById("s02-c1"), 0, 37, 0.3, 9.6);
+      ALCH.count(tl, document.getElementById("s02-c2"), 1, 6, 0.3, 8.0);
+      ALCH.count(tl, document.getElementById("s02-c3"), 0, 14, 0.3, 9.8);
+      // todo vibra un poco antes de la pregunta
+      tl.to("#s02-root .win", { x: "+=6", duration: 0.05, yoyo: true, repeat: 5, ease: "none" }, 9.8);
+      tl.fromTo("#s02-dim", { opacity: 0 }, { opacity: 1, duration: 0.3 }, 10.1);
+      tl.fromTo("#s02-q", { opacity: 0, y: 40 }, { opacity: 1, y: 0, duration: 0.35, ease: "power3.out" }, 10.2);
+      window.__timelines["s02"] = tl;
+    })();
+  </script>
+</template>

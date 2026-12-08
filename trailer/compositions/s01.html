@@ -1,0 +1,25 @@
+<template>
+  <style>
+    #root { position: absolute; inset: 0; background: var(--bg); }
+    #s01-time { position: absolute; top: 300px; width: 100%; text-align: center; font: 600 30px var(--sans); color: var(--muted); }
+    #s01-q { position: absolute; right: 420px; top: 360px; }
+    #s01-dots { position: absolute; left: 420px; top: 560px; padding: 26px 34px; display: flex; gap: 12px; }
+    #s01-dots span { width: 16px; height: 16px; border-radius: 50%; background: var(--muted); display: block; }
+  </style>
+  <div id="root" data-composition-id="s01" data-width="1920" data-height="1080">
+    <div id="s01-time">Hoy, 9:41</div>
+    <div id="s01-q" class="bub me" style="font-size:46px;max-width:1000px">Necesito el certificado de empadronamiento. ¿Por dónde empiezo?</div>
+    <div id="s01-dots" class="bub ag"><span></span><span></span><span></span></div>
+  </div>
+  <script>
+    (() => {
+      const tl = gsap.timeline({ paused: true });
+      
+      tl.fromTo("#s01-q", { scale: 0.96, transformOrigin: "100% 100%" }, { scale: 1, duration: 0.5, ease: "back.out(1.6)" }, 0);
+      tl.fromTo("#s01-dots", { opacity: 0, scale: 0.8, transformOrigin: "0% 100%" }, { opacity: 1, scale: 1, duration: 0.3, ease: "back.out(2)" }, 1.6);
+      tl.fromTo("#s01-dots span", { y: 0 }, { y: -10, duration: 0.22, stagger: 0.11, yoyo: true, repeat: 5, ease: "sine.inOut" }, 1.8);
+      tl.to(["#s01-q", "#s01-dots", "#s01-time"], { y: -60, opacity: 0, duration: 0.35, ease: "power2.in" }, 3.55);
+      window.__timelines["s01"] = tl;
+    })();
+  </script>
+</template>

@@ -1,0 +1,48 @@
+<template>
+  <style>
+    #root { position: absolute; inset: 0; background: var(--bg); overflow: hidden; }
+    #s04-title { position: absolute; left: 140px; top: 120px; font-size: 110px; }
+    #s04-term { left: 140px; top: 400px; width: 760px; height: 300px; }
+    #s04-map { position: absolute; left: 980px; top: 230px; width: 820px; height: 760px; }
+    .s04-node { position: absolute; padding: 16px 26px; border-radius: 40px; background: #fff;
+      border: 2px solid var(--line); font: 700 28px var(--sans); color: var(--muted); white-space: nowrap; }
+    #s04-core { background: var(--ink); color: #fff; border-color: var(--ink); font: 800 40px var(--mono); padding: 22px 38px; }
+  </style>
+  <div id="root" data-composition-id="s04" data-width="1920" data-height="1080">
+    <div id="s04-title" class="big">Instala solo <b>el tuyo.</b></div>
+    <div id="s04-term" class="term"><span class="p">$ </span><span id="s04-cmd"></span>
+<span id="s04-o1" class="k">→ instalando alc-alicante…</span>
+<span id="s04-o2" class="s">✓ listo: alc alicante</span></div>
+    <div id="s04-map">
+      <svg width="820" height="760" style="position:absolute;left:0;top:0" id="s04-lines"></svg>
+      <div class="s04-node" id="s04-core" style="left:410px;top:380px">alc</div>
+      <div class="s04-node s04-m" id="s04-n0" style="left:410px;top:80px">Alicante</div>
+      <div class="s04-node s04-m" id="s04-n1" style="left:700px;top:230px">Elche</div>
+      <div class="s04-node s04-m" id="s04-n2" style="left:700px;top:540px">Novelda</div>
+      <div class="s04-node s04-m" id="s04-n3" style="left:410px;top:690px">Aspe</div>
+      <div class="s04-node s04-m" id="s04-n4" style="left:120px;top:540px">Monforte</div>
+      <div class="s04-node s04-m" id="s04-n5" style="left:120px;top:230px">Estado</div>
+    </div>
+  </div>
+  <script>
+    (() => {
+      const svg = document.getElementById("s04-lines"); const ns = "http://www.w3.org/2000/svg";
+      const pts = [[410,80],[700,230],[700,540],[410,690],[120,540],[120,230]];
+      const lines = pts.map(([x, y]) => { const l = document.createElementNS(ns, "line"); l.setAttribute("x1", 410); l.setAttribute("y1", 380); l.setAttribute("x2", x); l.setAttribute("y2", y); l.setAttribute("stroke", "#d3dce8"); l.setAttribute("stroke-width", 4); svg.appendChild(l); return l; });
+      const tl = gsap.timeline({ paused: true });
+      tl.set(".s04-node", { xPercent: -50, yPercent: -50 }, 0);
+      tl.fromTo("#s04-title", { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: 0.35, ease: "power3.out" }, 0.1);
+      tl.fromTo("#s04-term", { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: 0.35, ease: "power3.out" }, 0.2);
+      ALCH.type(tl, document.getElementById("s04-cmd"), "alc instalar alicante", 0.5, 30);
+      tl.fromTo("#s04-o1", { opacity: 0 }, { opacity: 1, duration: 0.1 }, 1.4);
+      tl.fromTo("#s04-o2", { opacity: 0 }, { opacity: 1, duration: 0.1 }, 1.9);
+      tl.fromTo("#s04-core", { opacity: 0, scale: 0.6 }, { opacity: 1, scale: 1, duration: 0.3, ease: "back.out(2)" }, 0.3);
+      tl.fromTo(".s04-m", { opacity: 0, scale: 0.7 }, { opacity: 1, scale: 1, duration: 0.25, stagger: 0.06, ease: "back.out(2)" }, 0.45);
+      tl.fromTo(lines, { opacity: 0 }, { opacity: 1, duration: 0.2, stagger: 0.06 }, 0.45);
+      tl.to(lines[0], { attr: { stroke: "#0057b8", "stroke-width": 8 }, duration: 0.2 }, 1.9);
+      tl.to("#s04-n0", { backgroundColor: "#0057b8", color: "#fff", borderColor: "#0057b8", scale: 1.25, duration: 0.25, ease: "back.out(2)" }, 1.9);
+      tl.to([".s04-m:not(#s04-n0)", ...lines.slice(1)], { opacity: 0.35, duration: 0.3 }, 2.0);
+      window.__timelines["s04"] = tl;
+    })();
+  </script>
+</template>

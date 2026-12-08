@@ -1,0 +1,50 @@
+<template>
+  <style>
+    #root { position: absolute; inset: 0; background: var(--bg); overflow: hidden; }
+    #s05-phone { left: 680px; top: 50px; }
+    #s05-term { left: 60px; top: 200px; width: 600px; height: 640px; font-size: 19px; padding: 26px 28px; opacity: 0.9; }
+    #s05-title { position: absolute; left: 1310px; top: 330px; font-size: 96px; width: 560px; }
+  </style>
+  <div id="root" data-composition-id="s05" data-width="1920" data-height="1080">
+    <div id="s05-term" class="term"><span class="p">$ </span><span id="s05-cmd"></span><span id="s05-out">
+{
+  "tramite": {
+    "nombre": "Certificado de
+               empadronamiento",
+    "identificacion": ["clave",
+                       "certificado"],
+    "firma": true
+  },
+  "autenticacion": {
+    "modo": "handoff",
+    "url": "https://bpm.alicante.es/
+            OAC/TramitadorExt.jsp…"
+  }
+}</span></div>
+    <div id="s05-phone" class="phone">
+      <div class="top"><div class="av">A</div><div class="nm">Tu agente<small>en línea</small></div></div>
+      <div class="msgs">
+        <div class="bub me" id="s05-m1">Necesito el certificado de empadronamiento. ¿Por dónde empiezo?</div>
+        <div class="bub ag" id="s05-m2">Lo pido yo en la sede de Alicante. Tú solo te identificas con Cl@ve. ¿Empiezo?</div>
+        <div class="bub me" id="s05-m3">Sí</div>
+        <div class="bub ag" id="s05-m4">Entra aquí con tu Cl@ve y sigo yo:<div class="linkcard">Identificarse con Cl@ve →</div></div>
+      </div>
+    </div>
+    <div id="s05-title" class="big">Un mensaje.<br><b>No 23 campos.</b></div>
+  </div>
+  <script>
+    (() => {
+      const tl = gsap.timeline({ paused: true });
+      tl.fromTo("#s05-phone", { opacity: 0, y: 60 }, { opacity: 1, y: 0, duration: 0.4, ease: "power3.out" }, 0);
+      tl.set(["#s05-m2", "#s05-m3", "#s05-m4"], { display: "none" }, 0);
+      const msg = (s, at) => { tl.set(s, { display: "block" }, at); tl.fromTo(s, { opacity: 0, y: 30, scale: 0.92 }, { opacity: 1, y: 0, scale: 1, duration: 0.3, ease: "back.out(1.7)" }, at); };
+      msg("#s05-m2", 1.9); msg("#s05-m3", 3.7); msg("#s05-m4", 4.5);
+      tl.fromTo("#s05-term", { opacity: 0, x: -40 }, { opacity: 0.92, x: 0, duration: 0.35 }, 0.6);
+      ALCH.type(tl, document.getElementById("s05-cmd"), "alc alicante tramitar plan empadronamiento", 0.8, 45);
+      tl.fromTo("#s05-out", { opacity: 0 }, { opacity: 1, duration: 0.2 }, 1.85);
+      tl.fromTo("#s05-title", { opacity: 0, y: 40 }, { opacity: 1, y: 0, duration: 0.4, ease: "power3.out" }, 2.4);
+      tl.fromTo("#s05-m4 .linkcard", { boxShadow: "0 0 0 0 rgba(0,87,184,.5)" }, { boxShadow: "0 0 0 16px rgba(0,87,184,0)", duration: 0.8, repeat: 2, ease: "power1.out" }, 5.0);
+      window.__timelines["s05"] = tl;
+    })();
+  </script>
+</template>
