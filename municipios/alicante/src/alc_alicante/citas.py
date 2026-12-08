@@ -107,7 +107,7 @@ def listado(client: HttpClient, *, refresh: bool = False, area: str | None = Non
     compact = [{k: v for k, v in s.items() if k != "gestiones"} |
                {"gestiones": [{k: g[k] for k in ("codigo", "nombre", "dias_vista", "motivo_obligatorio", "solo_telefono")}
                               for g in s["gestiones"]]} for s in svcs]
-    return {"count": sum(len(s["gestiones"]) for s in compact), "servicios": compact, "web": WEB,
+    return {"count": len(compact), "gestiones": sum(len(s["gestiones"]) for s in compact), "servicios": compact, "web": WEB,
             "desde_cache": data["desde_cache"],
             "notice": "Las gestiones con solo_telefono=true no se piden por internet: llama al " + TELEFONO + "."}
 

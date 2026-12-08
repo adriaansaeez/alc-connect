@@ -15,7 +15,7 @@ def test_servicios_compacto_y_cacheado(run_cli, server):
     assert s["S"]["direccion"] is None and s["S"]["codigo_postal"] is None  # "." de la API -> null
     g = {x["codigo"]: x for x in s["S"]["gestiones"]}
     assert g["S-A"]["solo_telefono"] is True and g["S-H"]["dias_vista"] == 15
-    assert "descripcion" not in g["S-H"]
+    assert "descripcion" not in g["S-H"] and out["count"] == 3 and out["gestiones"] == 5
     n = len(server.calls)
     code, out, _ = run_cli("citas", "servicios", "--area", "tesoreria")
     assert out["desde_cache"] is True and len(server.calls) == n
@@ -192,6 +192,7 @@ def test_estado_clave_ok_y_error(run_cli, server):
     assert code == 0 and out["funciona"] is True and out["pantalla_metodos"] is True
     method, url, data = server.calls[-1]
     assert method == "POST" and b"SAMLRequest=UEVQRQ%3D%3D" in data
+    assert server.headers[-1]["Referer"] == "https://sedeelectronica.alicante.es/carpeta-ciudadana/identifica-clave.php"
     server.clave_body = ("<html>Se ha producido un error... 202002 - invalid.connector.samlrequest - Error</html>", 500)
     code, out, _ = run_cli("sede", "estado-clave")
     assert out["funciona"] is False and out["codigo_error"] == "202002"

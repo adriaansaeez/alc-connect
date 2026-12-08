@@ -163,6 +163,8 @@ def parse_tramite(page: str, url: str) -> dict:
         out["autenticacion"] = AuthHandoff(
             url=out["online"], nivel="alto" if clave else "ninguno",
             metodos=["clave", "certificado"] if clave else [], requerida=bool(clave),
+            instrucciones="" if clave else "Abre este enlace para hacer el trámite en la web del ayuntamiento; "
+                                             "no hace falta identificarse.",
             despues="Cuando termine, la sede le da un justificante de registro; pídeselo si quieres seguir el expediente.",
         ).to_dict()
     return out
@@ -333,6 +335,9 @@ def estado_clave(client: HttpClient) -> dict:
     action = html.unescape(form.group(1))
     resp = client.request("POST", action, form={"SAMLRequest": html.unescape(saml.group(1)),
                                                 "RelayState": html.unescape(relay.group(1)) if relay else ""},
+                          # La pasarela comprueba que la petición venga de la sede (como desde el navegador, que
+                          # envía Origin y Referer); sin ellas responde 500 invalid.sp.domain aunque Cl@ve funcione.
+                          headers={"Origin": ROOT, "Referer": CARPETA_CLAVE},
                           label="clave-pasarela", check=False)
     flat = " ".join(re.sub(r"<[^>]+>", " ", resp.text).split())
     code = re.search(r"\b(\d{6})\s*-\s*([a-z]+(?:\.[a-z]+)+)", flat)

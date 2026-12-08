@@ -61,12 +61,14 @@ def _html(text, status=200):
 class FakeServer:
     def __init__(self):
         self.calls: list[tuple[str, str, bytes | None]] = []
+        self.headers: list[dict] = []
         self.citas = {"ABC123": dict(CITA)}
         self.clave_body = ("<html><body><h1>Seleccione el método de identificación de Cl@ve</h1></body></html>", 200)
 
     def __call__(self, req, timeout):
         url = req.full_url
         self.calls.append((req.get_method(), url, req.data))
+        self.headers.append({k.title(): v for k, v in req.header_items()})
         parts = urlsplit(url)
         q = {k: v[0] for k, v in parse_qs(parts.query).items()}
         path = parts.path
