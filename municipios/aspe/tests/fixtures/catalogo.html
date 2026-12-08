@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<!-- Recorte de https://sede.aspe.es/sta/CarpetaPublic/doEvent?APP_CODE=STA&PAGE_CODE=PTS_CATSERV (8 dic 2026):
+     5 de los 78 trámites y parte del selector de áreas, con la misma forma que la página real. -->
+<html><head><title>Catálogo de trámites</title></head><body class="page design-item sta2">
+<form><main id="contenedorWebapps"><div id="CATSERV" class="CATSERV widget ">
+<label>&Aacute;mbito:</label>
+<select name="CATSERV_ambito" id="CATSERV_ambito">
+    <option value="all"></option>
+	<option value="AGR" >Agricultura</option>
+	<option value="AP" >Atención a la Persona</option>
+	<option value="SG" >Servicios Generales</option>
+	<option value="SSO" >Servicios Sociales</option>
+	<option value="URB" >Urbanismo</option>
+	<option value="URB-LIC" >Urbanismo-Licencias</option>
+	</select>
+<table id="CATSERV_LISTA"></table>
+<a class="paginate_button next" aria-controls="CATSERV_LISTA" id="CATSERV_LISTA_next">Siguiente</a></div>
+<script>
+var dataset_CATSERV = [{"dboid":"6269000916226385407609","code":"INFEH","name":"Solicitud informe emergencia  habitacional","descriptionExt":"Solicitud informe emergencia habitacional","presential":true,"telematic":true,"telefonic":false,"regOrg":"51500800265877109900","dboidFamily":"6262500010062781099999","nameFamily":"Servicios sociales","procedimiento":{"dboid":"6262600916226024107609","descripcion":"Solicitud informe emergencia  habitacional","appCode":"MYTAO","infoDatosSIA":{}},"allDocumentRequired":false,"template":"TMPL_GENERIC","application":"STAWEB","identLevel":"4","destination":"REGISTRA","identTypes":"0001001000","showProcInList":false,"showPresential":true,"keywordList":[{"code":"SSO","description":"Servicios Sociales","active":false,"dboid":"5280700907377506307609"}],"infoDatosSIA":{}},{"dboid":"6269000908891966207609","code":"IIVTNU","name":"Impuesto sobre el incremento del valor de los terrenos de naturaleza urbana (IIVTNU) - Plusvalias","descriptionExt":"<p>Impuesto sobre el incremento del valor de los terrenos de naturaleza urbana</p>","presential":true,"telematic":true,"telefonic":false,"regOrg":"51500800265877109900","dboidFamily":"6262500905481400907609","nameFamily":"Procedimientos de Rentas","procedimiento":{"dboid":"6262600908891774507609","descripcion":"Impuesto sobre el incremento del valor de los terrenos de naturaleza urbana (IIVTNU)","appCode":"MYTAO","infoDatosSIA":{}},"allDocumentRequired":false,"template":"TMPL_GENERIC","application":"STAWEB","identLevel":"4","destination":"REGISTRA","identTypes":"0001001000","showProcInList":false,"showPresential":true,"keywordList":[],"infoDatosSIA":{}},{"dboid":"6269000905995747607609","code":"GENERICA","name":"Solicitud genérica","descriptionExt":"Solicitud genérica","presential":true,"telematic":false,"telefonic":false,"regOrg":"51500800265877109900","dboidFamily":"6262500010069338599999","nameFamily":"Inspección y sanción","procedimiento":{"dboid":"6262600905995741307609","descripcion":"Inspección Urbanismo","appCode":"MYTAO","infoDatosSIA":{}},"allDocumentRequired":false,"template":"TMPL_GENERIC","application":"0","identLevel":"1","destination":"REGISTRA","identTypes":"0000001000","showProcInList":false,"keywordList":[],"infoDatosSIA":{}},{"dboid":"6269000917111539107609","code":"GUAVADOS","name":"AUTORIZACIÓN O BAJA DE ENTRADA DE VEHÍCULOS Y/O VADO","descriptionExt":"AUTORIZACIÓN O BAJA DE ENTRADA<br>DE VEHÍCULOS Y/O VADO.","presential":true,"telematic":true,"telefonic":false,"regOrg":"51500800265877109900","dboidFamily":"6262500911257820207609","nameFamily":"Unidad Administrativa de Apoyo","procedimiento":{"dboid":"6262600917032169007609","descripcion":"VADOS - Unidad Admin. Apoyo","appCode":"MYTAO","infoDatosSIA":{}},"allDocumentRequired":false,"template":"TMPL_GENERIC","application":"STAWEB","identLevel":"4","destination":"REGISTRA","identTypes":"0001001000","showProcInList":false,"showPresential":true,"keywordList":[],"infoDatosSIA":{}},{"dboid":"6269000906649897907609","code":"URB-DR-6","name":"URB6-DR-Obra Menor","descriptionExt":"<p>URB6-DR-Obra Menor</p>","presential":true,"telematic":true,"telefonic":false,"regOrg":"51500800265877109900","dboidFamily":"6262500906298155207609","nameFamily":"Urbanismo","procedimiento":{"dboid":"6262600906298207907609","descripcion":"URB6-DR-Obra Menor","appCode":"MYTAO","infoDatosSIA":{}},"allDocumentRequired":false,"template":"TMPL_GENERIC","application":"EREG","identLevel":"4","destination":"REGISTRA","identTypes":"0001001000","showProcInList":false,"keywordList":[{"code":"URB","description":"Urbanismo","active":false,"dboid":"5280700907004677807609"}],"infoDatosSIA":{}}];
+jQuery(document).ready(function()
+{
+	var render_icon = jQuery.templates("#render_icon");
+});
+</script>
+</div></main></form></body></html>

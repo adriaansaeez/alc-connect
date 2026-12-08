@@ -67,6 +67,29 @@
       "web": "https://www.monfortedelcid.es",
       "sede": null,
       "tipo": "municipio"
+    },
+    {
+      "id": "aspe",
+      "nombre": "Aspe",
+      "comarca": "Vinalopó Medio",
+      "ine": "03019",
+      "estado": "disponible",
+      "comando": "alc-aspe",
+      "paquete": "alc-aspe",
+      "subdirectorio": "municipios/aspe",
+      "alias": [
+        "aspe"
+      ],
+      "capacidades": [
+        "tramites",
+        "sede",
+        "deportes",
+        "oficinas",
+        "noticias"
+      ],
+      "web": "https://aspe.es",
+      "sede": "https://sede.aspe.es",
+      "tipo": "municipio"
     }
   ]
 }
