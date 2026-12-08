@@ -1,0 +1,26 @@
+[project]
+name = "alc-alicante"
+version = "0.1.0"
+description = "CLI de ALC Connect para el Ayuntamiento de Alicante: cita previa, trámites, sede (Cl@ve), tablón de edictos, días inhábiles, noticias y agenda. Salida JSON."
+readme = "README.md"
+license = "MIT"
+authors = [{ name = "adriaansaeez" }]
+requires-python = ">=3.11"
+# La librería común (alc_connect.core) viene del mismo repositorio. Instalado desde git, uv/pipx la toman de ahí;
+# dentro del workspace, [tool.uv.sources] la sustituye por la copia local.
+dependencies = [
+    "alc-connect @ git+https://github.com/adriaansaeez/alc-connect",
+]
+
+[project.scripts]
+alc-alicante = "alc_alicante.cli:main"
+
+[build-system]
+requires = ["uv_build>=0.8.0,<0.12.0"]
+build-backend = "uv_build"
+
+[tool.uv.build-backend]
+module-name = "alc_alicante"
+
+[tool.uv.sources]
+alc-connect = { workspace = true }

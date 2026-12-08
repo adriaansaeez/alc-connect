@@ -69,6 +69,35 @@
       "tipo": "municipio"
     },
     {
+      "id": "alicante",
+      "nombre": "Alicante",
+      "comarca": "L'Alacantí",
+      "ine": "03014",
+      "estado": "disponible",
+      "comando": "alc-alicante",
+      "paquete": "alc-alicante",
+      "subdirectorio": "municipios/alicante",
+      "alias": [
+        "alicante",
+        "alacant",
+        "alicante/alacant",
+        "alc",
+        "ciudad de alicante"
+      ],
+      "capacidades": [
+        "citas",
+        "tramites",
+        "sede",
+        "edictos",
+        "inhabiles",
+        "noticias",
+        "agenda"
+      ],
+      "web": "https://www.alicante.es",
+      "sede": "https://sedeelectronica.alicante.es",
+      "tipo": "municipio"
+    },
+    {
       "id": "aspe",
       "nombre": "Aspe",
       "comarca": "Vinalopó Medio",

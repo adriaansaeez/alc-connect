@@ -43,6 +43,7 @@ members = ["municipios/*", "general/*"]
 alc-novelda = { workspace = true }
 alc-base = { workspace = true }
 alc-aspe = { workspace = true }
+alc-alicante = { workspace = true }
 
 [dependency-groups]
 dev = [
@@ -50,6 +51,7 @@ dev = [
     "alc-novelda",
     "alc-base",
     "alc-aspe",
+    "alc-alicante",
 ]
 
 [tool.pytest.ini_options]
