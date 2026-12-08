@@ -21,6 +21,12 @@ estable, errores con código de salida, reintentos solo de fallos puntuales, cac
 | Novelda | **disponible** (0.1) | Cita previa (servicios, días y horas libres; reservar en experimental), catálogo de 100+ trámites de la sede con su ficha, enlaces de identificación a la carpeta ciudadana, noticias y agenda |
 | Monforte del Cid | planificado | — |
 
+Además de los municipios hay un CLI **general** (`alc-base`, en `general/base/`) para trámites del Estado que son
+iguales en cualquier pueblo: DNI y pasaporte (requisitos, tasas, cuándo renovar, enlace a la cita previa con los
+datos comprobados), consulta pública del Catastro y un catálogo de trámites de DGT, AEAT, Seguridad Social, SEPE,
+Justicia y extranjería con su enlace oficial. Se instala igual: `alc instalar base`, y se usa como `alc base ...`
+(ver [general/base/README.md](general/base/README.md)).
+
 `alc municipios` da la lista al día, con lo que tienes instalado.
 
 ## Instalación

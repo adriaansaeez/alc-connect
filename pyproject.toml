@@ -37,18 +37,20 @@ module-name = "alc_connect"
 source-exclude = ["**/.env", "**/.env.*", "**/*.cookies", "**/*.har", "**/*.p12", "**/*.pfx"]
 
 [tool.uv.workspace]
-members = ["municipios/*"]
+members = ["municipios/*", "general/*"]
 
 [tool.uv.sources]
 alc-novelda = { workspace = true }
+alc-base = { workspace = true }
 
 [dependency-groups]
 dev = [
     "pytest>=8.3",
     "alc-novelda",
+    "alc-base",
 ]
 
 [tool.pytest.ini_options]
-testpaths = ["tests", "municipios"]
+testpaths = ["tests", "municipios", "general"]
 markers = ["live: llama a las webs reales del ayuntamiento; se salta salvo con ALC_LIVE=1"]
 addopts = "-q"

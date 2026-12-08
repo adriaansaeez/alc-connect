@@ -58,6 +58,7 @@ def public_view(m: dict) -> dict:
     return {
         "id": m["id"],
         "nombre": m["nombre"],
+        "tipo": m.get("tipo", "municipio"),
         "comarca": m.get("comarca"),
         "estado": m["estado"],
         "instalado": path is not None,
