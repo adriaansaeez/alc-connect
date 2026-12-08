@@ -8,6 +8,7 @@
 """
 
 import gzip
+import http.cookiejar
 import json
 import socket
 import time
@@ -64,9 +65,9 @@ class Response:
 Transport = Callable[[urllib.request.Request, float], Response]
 
 
-def _urllib_transport(req: urllib.request.Request, timeout: float) -> Response:
+def _urllib_transport(req: urllib.request.Request, timeout: float, opener=None) -> Response:
     try:
-        with urllib.request.urlopen(req, timeout=timeout) as r:  # noqa: S310 (solo https fijos por cada CLI)
+        with (opener.open if opener else urllib.request.urlopen)(req, timeout=timeout) as r:  # noqa: S310
             raw, status, headers, url = r.read(), r.status, dict(r.headers.items()), r.geturl()
     except urllib.error.HTTPError as e:
         raw, status, headers, url = e.read() or b"", e.code, dict(e.headers.items()) if e.headers else {}, req.full_url
@@ -78,12 +79,20 @@ def _urllib_transport(req: urllib.request.Request, timeout: float) -> Response:
     return Response(status, headers, raw, url)
 
 
-class HttpClient:
-    """Un cliente por ejecución del CLI. `transport` se puede sustituir en los tests."""
+def cookie_transport(jar: http.cookiejar.CookieJar | None = None) -> Transport:
+    """Un transporte que guarda las cookies en memoria (también las de las redirecciones). Para webs con sesión de
+    servidor, como las sedes Wicket de Gestiona. Las cookies no se escriben nunca en disco."""
+    opener = urllib.request.build_opener(urllib.request.HTTPCookieProcessor(jar or http.cookiejar.CookieJar()))
+    return lambda req, timeout: _urllib_transport(req, timeout, opener)
 
-    def __init__(self, *, timeout: float = DEFAULT_TIMEOUT, transport: Transport | None = None):
+
+class HttpClient:
+    """Un cliente por ejecución del CLI. `transport` se puede sustituir en los tests. Con `cookies=True` mantiene
+    una sesión (cookies en memoria) durante la ejecución."""
+
+    def __init__(self, *, timeout: float = DEFAULT_TIMEOUT, transport: Transport | None = None, cookies: bool = False):
         self.timeout = timeout
-        self.transport = transport or _urllib_transport
+        self.transport = transport or (cookie_transport() if cookies else _urllib_transport)
         self.retries: list[dict] = []
 
     def request(self, method: str, url: str, *, params: dict | None = None, json_body: Any = None,

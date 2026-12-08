@@ -19,7 +19,7 @@ estable, errores con código de salida, reintentos solo de fallos puntuales, cac
 | Municipio | Estado | Qué puede hacer |
 |---|---|---|
 | Novelda | **disponible** (0.1) | Cita previa (servicios, días y horas libres; reservar en experimental), catálogo de 100+ trámites de la sede con su ficha, enlaces de identificación a la carpeta ciudadana, noticias y agenda |
-| Monforte del Cid | planificado | — |
+| Monforte del Cid | **disponible** (0.1) | Cita previa sin identificarse (servicios, agendas, días y horas libres; reservar en experimental), catálogo de ~100 trámites de la sede Gestiona con documentos y normativa, tablón, enlaces Cl@ve a la carpeta ciudadana, estado de Cl@ve, noticias y agenda |
 
 Además de los municipios hay un CLI **general** (`alc-base`, en `general/base/`) para trámites del Estado que son
 iguales en cualquier pueblo: DNI y pasaporte (requisitos, tasas, cuándo renovar, enlace a la cita previa con los
@@ -141,7 +141,9 @@ Las salidas que hacen peticiones incluyen `reintentos`: una entrada por petició
 ```
 src/alc_connect/          router `alc` y registro de municipios (data/municipios.json)
 src/alc_connect/core/     librería común: http, errores, salida, caché, auth (handoff), cli_base
+src/alc_connect/plataformas/  código por plataforma, reutilizable: gestiona.py (sedes *.sedelectronica.es), wordpress.py
 municipios/novelda/       paquete alc-novelda: citas.py (QSIGE), sede.py (TAO), web.py (WordPress)
+municipios/monforte/      paquete alc-monforte: solo configuración sobre plataformas.gestiona
 docs/                     arquitectura, autenticación, cómo añadir un municipio
 ```
 
