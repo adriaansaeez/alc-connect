@@ -30,3 +30,7 @@ Servicios de cita previa (7 dic 2026): 10 Certificados digitales, 14 Padrón: al
 
 `citas reservar --confirmar` devuelve el `pin` y el `localizador` de la cita en la propia respuesta (además del
 correo de confirmación, si diste uno). Guárdalos: hacen falta para `consultar` y `anular`.
+En la prueba real del 8 dic 2026 el servidor no mandó ningún correo (ni de confirmación ni de anulación), aunque
+el cuerpo de la petición es idéntico al de la web: no cuentes con el correo, el PIN y el localizador de la
+respuesta son la única confirmación fiable. `citas anular --localizador` funciona sin DNI ni PIN en el equipo que
+hizo la reserva.
