@@ -18,12 +18,12 @@ def run(argv, capsys):
 def test_municipios_lista(capsys):
     code, out, _ = run(["municipios"], capsys)
     data = json.loads(out)
-    assert code == 0 and {m["id"] for m in data["municipios"]} >= {"novelda", "monforte-del-cid"}
+    assert code == 0 and {m["id"] for m in data["municipios"]} >= {"novelda", "monforte"}
 
 
 @pytest.mark.parametrize("name", ["Novelda", "NOVELDA", "monforte", "Monforte del Cid"])
 def test_find_por_alias(name):
-    assert registry.find(name)["id"] in ("novelda", "monforte-del-cid")
+    assert registry.find(name)["id"] in ("novelda", "monforte")
 
 
 def test_municipio_desconocido(capsys):
@@ -31,8 +31,19 @@ def test_municipio_desconocido(capsys):
     assert code == 2 and json.loads(err)["error"]["tipo"] == "uso"
 
 
-def test_planificado_no_se_instala(capsys):
-    code, _, err = run(["instalar", "monforte"], capsys)
+def test_planificado_no_se_instala(capsys, monkeypatch, tmp_path):
+    data = registry.load()
+    reg = tmp_path / "municipios.json"
+    reg.write_text(json.dumps(data | {"municipios": data["municipios"] + [
+        {"id": "villena", "nombre": "Villena", "estado": "planificado", "comando": "alc-villena",
+         "paquete": "alc-villena", "subdirectorio": "municipios/villena", "alias": []}]}))
+    monkeypatch.setenv("ALC_REGISTRY", str(reg))
+    registry.load.cache_clear()
+    try:
+        code, _, err = run(["instalar", "villena"], capsys)
+    finally:
+        monkeypatch.delenv("ALC_REGISTRY")
+        registry.load.cache_clear()
     assert code == 2 and "planificado" in json.loads(err)["error"]["mensaje"]
 
 
