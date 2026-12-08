@@ -88,7 +88,7 @@ class HttpClient:
 
     def request(self, method: str, url: str, *, params: dict | None = None, json_body: Any = None,
                 form: dict | None = None, headers: dict | None = None, label: str | None = None,
-                check: bool = True) -> Response:
+                check: bool = True, retry: bool = True) -> Response:
         """`check=False` devuelve la respuesta tal cual, sea cual sea su estado (sin reintentos por estado)."""
         if params:
             url = f"{url}{'&' if '?' in url else '?'}{urllib.parse.urlencode(params)}"
@@ -123,7 +123,7 @@ class HttpClient:
                 if entry is not None:
                     entry["intentos"], entry["recuperada"] = attempt + 1, True
                 return resp
-            if err.transient is None or last:
+            if err.transient is None or last or not retry:
                 if entry is not None:
                     entry["intentos"] = attempt + 1
                     entry["errores"].append(err.transient or err.message)
@@ -159,4 +159,5 @@ class HttpClient:
         return self.request("GET", url, **kw).text
 
     def post_json(self, url: str, body: Any, **kw) -> Any:
+        """POST con cuerpo JSON. Si la operación no es idempotente (reservar, anular), pasa retry=False."""
         return self.request("POST", url, json_body=body, headers={"Accept": "application/json"}, **kw).json()

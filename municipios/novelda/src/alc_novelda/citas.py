@@ -11,7 +11,7 @@ import unicodedata
 from datetime import date, datetime
 
 from alc_connect.core import cache
-from alc_connect.core.errors import ApiShapeError, UsageError
+from alc_connect.core.errors import ApiShapeError, UpstreamError, UsageError
 from alc_connect.core.http import HttpClient
 
 from . import NAMESPACE
@@ -39,13 +39,14 @@ def centros(client: HttpClient) -> list[dict]:
         items = [c for group in data for c in group["centros"]]
     except (TypeError, KeyError) as exc:
         raise ApiShapeError("formato inesperado en la lista de centros") from exc
-    return [{"id": c["id_centro"], "nombre": c.get("nombre"), "direccion": c.get("direccion")} for c in items]
+    return [{"id": c["id_centro"], "nombre": c.get("nombre"), "direccion": c.get("direccion"),
+             "provincia": c.get("provincia")} for c in items]
 
 
 def servicios(client: HttpClient, *, refresh: bool = False) -> dict:
     """Centros y sus servicios. Se guarda un día en caché (cambia muy poco)."""
     if not refresh:
-        hit = cache.load(NAMESPACE, "citas-servicios", SERVICES_TTL)
+        hit = cache.load(NAMESPACE, "citas-servicios-v2", SERVICES_TTL)
         if hit is not None:
             return hit | {"desde_cache": True}
     out = []
@@ -57,7 +58,7 @@ def servicios(client: HttpClient, *, refresh: bool = False) -> dict:
                           for s in raw]
         out.append(c)
     result = {"centros": out, "web": WEB}
-    cache.save(NAMESPACE, "citas-servicios", result)
+    cache.save(NAMESPACE, "citas-servicios-v2", result)
     return result | {"desde_cache": False}
 
 
@@ -161,11 +162,12 @@ def build_booking(slot: dict, centro: dict, servicio: dict, fecha: date, persona
         return {"label": label, "text": value}
 
     return {
-        "center": {"id_centro": centro["id"], "nombre": centro.get("nombre"), "direccion": centro.get("direccion")},
+        "center": {"id_centro": centro["id"], "nombre": centro.get("nombre"), "direccion": centro.get("direccion"),
+                   "provincia": centro.get("provincia")},
         "apellido1": persona["apellidos"], "apellido2": "", "apellidos": persona["apellidos"],
         "nombre_servicio": servicio.get("nombre_original", servicio["nombre"]), "consulta": persona.get("observaciones") or "",
         "email": persona.get("email") or "", "enviado_gestor": 0, "enviado_sms": 0, "enviar_sms": 0,
-        "fecha": fecha_srv, "fecha_ddmmaaaa": fecha_srv, "fecha_peticion": datetime.now().strftime("%d%m%Y"),
+        "fecha": fecha_srv, "fecha_ddmmaaaa": fecha_srv, "fecha_peticion": None,  # la web manda new Date("DDMMYYYY") -> null
         "hora_cita": hora, "hora_fin": "", "hora_inicio": hora,
         "id_centro": centro["id"], "id_periodo": slot.get("id_periodo"), "id_puesto": 1, "id_servicio": servicio["id"],
         "ip": "", "localizador": "", "nif": persona["nif"].upper(), "nombre": persona["nombre"], "ocupado": 0,
@@ -176,7 +178,7 @@ def build_booking(slot: dict, centro: dict, servicio: dict, fecha: date, persona
             "centro": lab("Centro", centro.get("nombre")), "direccion": lab("Dirección", centro.get("direccion")),
             "diacita": lab("Día de la cita", fecha_srv), "horacita": lab("Hora de la cita", hora),
             "servicio": lab("Servicio", servicio.get("nombre_original", servicio["nombre"])),
-            "departamento": lab("Departamento", None), "pin": {"label": "PIN"},
+            "departamento": {"label": "Departamento"}, "pin": {"label": "PIN"},
             "observaciones": lab("Observaciones", persona.get("observaciones") or ""),
             "documento": lab("DNI/NIE", persona["nif"].upper()), "nombre": lab("Nombre", nombre_completo),
             "telefono": lab("Teléfono", persona.get("telefono") or ""), "correo": lab("Correo", persona.get("email") or ""),
@@ -202,7 +204,19 @@ def reservar(client: HttpClient, servicio: str, fecha: date, hora: str, persona:
         return {"enviado": False, "cita": preview,
                 "notice": "Simulación: no se ha pedido la cita. Repite con --confirmar cuando la persona lo apruebe.",
                 "web": WEB}
-    raw = client.post_json(BASE + "alta/citaPrevia", body, label="reservar")
+    # Sin reintentos: un 500 puede llegar con la cita ya creada, y repetir la petición podría duplicarla.
+    resp = client.request("POST", BASE + "alta/citaPrevia", json_body=body, headers={"Accept": "application/json"},
+                          label="reservar", check=False, retry=False)
+    if resp.status >= 400:
+        detail = None
+        try:
+            detail = (resp.json().get("error") or {}).get("literal_error")
+        except Exception:  # noqa: BLE001
+            pass
+        raise UpstreamError("el servidor de citas falló al reservar", status=resp.status,
+                            hint="no se reintenta para no duplicar la cita; comprueba con `citas consultar` si se creó",
+                            extra={"servidor": detail})
+    raw = resp.json()
     if not isinstance(raw, dict):
         raise ApiShapeError("respuesta inesperada al reservar")
     if "error" in raw:
@@ -269,7 +283,7 @@ def anular(client: HttpClient, nif: str, pin: str, *, fecha: date | None = None,
     if not confirmar:
         return {"enviado": False, "cita": _norm_cita(c),
                 "notice": "Simulación: no se ha anulado. Repite con --confirmar cuando la persona lo apruebe."}
-    raw = client.post_json(BASE + "baja/citaPrevia", body, label="anular")
+    raw = client.post_json(BASE + "baja/citaPrevia", body, label="anular", retry=False)
     if isinstance(raw, dict) and "error" in raw:
         raise UsageError("el servidor de citas no pudo anular la cita", extra={"servidor": raw["error"].get("literal_error")})
     still = [x for x in _query_or_empty(client, nif, pin)

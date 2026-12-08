@@ -189,3 +189,21 @@ def test_estado_clave_error_sin_codigo(run_cli, server):
     code, out, _ = run_cli("sede", "estado-clave")
     assert code == 0 and out["funciona"] is False and out["codigo_error"] is None
     assert out["error"] == "invalid.sp.domain" and "dominio" in out["explicacion"]
+
+
+def test_reservar_cuerpo_igual_que_la_web(run_cli, server):
+    """Campos que la web envía de una forma concreta (capturado de la propia web, 8 dic 2026)."""
+    run_cli("citas", "reservar", "9", "-f", "2026-12-09", "--hora", "09:00", "--nif", "00000000T",
+            "--nombre", "Prueba", "--apellidos", "Ficticia", "--confirmar")
+    body = json.loads(server.calls[-1][2])
+    assert body["fecha_peticion"] is None
+    assert body["data_mail"]["departamento"] == {"label": "Departamento"}
+
+
+def test_reservar_500_no_se_reintenta(run_cli, server):
+    from conftest import _json
+    server.overrides["alta/citaPrevia"] = [_json({"error": {"resultado": "00", "literal_error": "boom"}}, status=500)] * 3
+    code, _, err = run_cli("citas", "reservar", "9", "-f", "2026-12-09", "--hora", "09:00", "--nif", "00000000T",
+                           "--nombre", "A", "--apellidos", "B", "--confirmar")
+    assert code == 5 and err["error"]["servidor"] == "boom"
+    assert sum(1 for c in server.calls if c[1].endswith("alta/citaPrevia")) == 1
