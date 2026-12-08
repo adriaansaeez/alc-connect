@@ -45,6 +45,12 @@ ayuntamientos que no usas, cada municipio se actualiza por separado y el router 
 También puedes instalar un municipio sin el router:
 `uv tool install "alc-novelda @ git+https://github.com/adriaansaeez/alc-connect#subdirectory=municipios/novelda"`.
 
+En una terminal, `alc` sin argumentos muestra un banner con el castillo de Santa Bárbara, las palmeras y las ondas
+de la Explanada (dibujado y convertido a medios bloques de color por `scripts/make_banner.py`, que también convierte
+cualquier imagen: `uv run --with pillow scripts/make_banner.py --imagen foto.png`). Solo aparece para personas: en
+una tubería o para un agente la salida sigue siendo JSON puro. `NO_COLOR=1` lo deja en ASCII y `ALC_NO_BANNER=1`
+lo quita.
+
 ## Inicio rápido (Novelda)
 
 ```sh
@@ -54,6 +60,7 @@ alc novelda citas horas 10 --fecha 2026-12-09       # horas libres para certific
 alc novelda tramites empadronamiento --online       # buscar en el catálogo de la sede
 alc novelda tramite 09.01.01.02.S1                  # ficha: requisitos, plazos, tasas, nivel de identificación
 alc novelda sede acceder padron                     # enlace Cl@ve / certificado para el certificado de empadronamiento
+alc novelda sede estado-clave                       # ¿funciona ahora mismo el acceso con Cl@ve?
 alc novelda noticias -n 5
 alc novelda agenda --desde hoy
 ```
@@ -95,7 +102,9 @@ identifica y sigue el trámite en su navegador:
 }
 ```
 
-El agente reenvía `url` e `instrucciones` tal cual. Cl@ve Móvil y el certificado instalado en el móvil funcionan
+El agente reenvía `url` e `instrucciones` tal cual. Antes puede llamar a `sede estado-clave`: el 7 dic 2026 la
+pasarela Cl@ve rechazaba las peticiones de la sede de Novelda (error 202002, su sello electrónico renovado no está
+dado de alta en Cl@ve), así que el único acceso que funcionaba era el certificado digital. Cl@ve Móvil y el certificado instalado en el móvil funcionan
 desde el navegador del teléfono, así que el flujo cabe en una conversación de WhatsApp. Los modos siguientes
 (sesión delegada con navegador remoto, certificado local, apoderamiento) están analizados en
 [docs/autenticacion.md](docs/autenticacion.md).

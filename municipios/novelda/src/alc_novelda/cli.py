@@ -7,6 +7,7 @@ Códigos de salida: 0 ok, 2 uso, 3 hace falta identificarse (el JSON trae `auten
 import argparse
 import sys
 
+from alc_connect import banner
 from alc_connect import package_version as core_version
 from alc_connect.core.cli_base import JsonArgumentParser, parse_date
 from alc_connect.core.http import HttpClient
@@ -70,7 +71,13 @@ def c_citas_reservar(a):
 
 def c_citas_consultar(a):
     cl = make_client()
-    return _wrap(citas.consultar(cl, a.nif, a.pin), cl)
+    return _wrap(citas.consultar(cl, a.nif, a.pin, raw=a.crudo), cl)
+
+
+def c_citas_anular(a):
+    cl = make_client()
+    return _wrap(citas.anular(cl, a.nif, a.pin, fecha=parse_date(a.fecha) if a.fecha else None, hora=a.hora,
+                              confirmar=a.confirmar), cl)
 
 
 def c_tramites(a):
@@ -95,6 +102,11 @@ def c_sede_secciones(a):
 
 def c_sede_acceder(a):
     return _wrap(sede.acceder(a.seccion))
+
+
+def c_sede_estado_clave(a):
+    cl = make_client()
+    return _wrap(sede.estado_clave(cl), cl)
 
 
 def c_noticias(a):
@@ -150,7 +162,15 @@ def build_parser() -> argparse.ArgumentParser:
     x = csub.add_parser("consultar", help="[experimental] tus citas, con NIF y PIN")
     x.add_argument("--nif", required=True)
     x.add_argument("--pin", required=True)
+    x.add_argument("--crudo", action="store_true", help="incluye la respuesta completa del servidor")
     x.set_defaults(func=c_citas_consultar)
+    x = csub.add_parser("anular", help="[experimental] anular una cita; sin --confirmar solo simula")
+    x.add_argument("--nif", required=True)
+    x.add_argument("--pin", required=True)
+    x.add_argument("-f", "--fecha", default=None, help="si tienes varias citas")
+    x.add_argument("--hora", default=None)
+    x.add_argument("--confirmar", action="store_true", help="anula la cita de verdad")
+    x.set_defaults(func=c_citas_anular)
 
     t = sub.add_parser("tramites", help="buscar en el catálogo de trámites de la sede")
     t.add_argument("buscar", nargs="*", help="palabras a buscar (sin acentos ni mayúsculas)")
@@ -172,6 +192,8 @@ def build_parser() -> argparse.ArgumentParser:
     x = ssub.add_parser("acceder", help="enlace para entrar en una sección (con Cl@ve o certificado si es privada)")
     x.add_argument("seccion", help="padron, expedientes, notificaciones, registros, datos-personales, tablon...")
     x.set_defaults(func=c_sede_acceder)
+    x = ssub.add_parser("estado-clave", help="comprueba si el acceso con Cl@ve de la sede funciona ahora mismo")
+    x.set_defaults(func=c_sede_estado_clave)
 
     n = sub.add_parser("noticias", help="últimas noticias del ayuntamiento")
     n.add_argument("-n", "--limit", type=int, default=10)
@@ -193,6 +215,10 @@ def main(argv: list[str] | None = None) -> int:
     parser = build_parser()
     args = parser.parse_args(sys.argv[1:] if argv is None else argv)
     if getattr(args, "func", None) is None:
+        if not getattr(args, "_help", None) and banner.wants_banner():
+            print(banner.render("Ayuntamiento de Novelda · cita previa, trámites, sede, agenda"))
+            parser.print_help()
+            return 0
         (getattr(args, "_help", None) or parser).print_help(sys.stderr)
         return 2
     return emit(lambda: args.func(args))
