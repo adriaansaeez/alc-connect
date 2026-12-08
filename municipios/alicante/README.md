@@ -24,6 +24,8 @@ alc-alicante --help            # o: alc alicante --help
 | `areas` | Áreas del catálogo | no |
 | `sede secciones` / `sede acceder SECCION` | Carpeta ciudadana (padrón, tributos, multas, expedientes), oficina tributaria... | handoff (Cl@ve o certificado) |
 | `sede estado-clave` | Comprueba si el acceso con Cl@ve de la sede funciona ahora mismo | no |
+| `tramitar lista` / `tramitar plan ID [--navegador ninguno\|agente\|cli]` | Trámites que se pueden hacer con navegador y su plan (sin navegador: el enlace) | la persona, en el navegador |
+| `tramitar iniciar\|estado\|rellenar\|pulsar\|captura\|cerrar` | El CLI mueve el navegador (extra `navegador`; local, CDP o Browserbase con vista en directo). Piloto: `empadronamiento` | Cl@ve y firma las hace la persona |
 | `edictos [--municipales \| --otros] [--buscar]` | Tablón de anuncios y edictos (RSS oficial) | no |
 | `inhabiles [--anio] [-f FECHA]` | Días inhábiles; con `-f`, si ese día es hábil y el siguiente hábil (plazos) | no |
 | `noticias [-n] [--buscar]` | Últimas noticias de alicante.es | no |

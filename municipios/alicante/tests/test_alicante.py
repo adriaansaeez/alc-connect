@@ -253,3 +253,18 @@ def test_live_lectura(monkeypatch, tmp_path):
     assert web.noticias(cl)["total"] > 0
     assert web.agenda(cl)["total"] >= 0
     assert sede.estado_clave(cl)["pasarela"].startswith("https://pasarela.clave.gob.es")
+
+
+# --------------------------------------------------------------------------- tramitar (modo navegador)
+
+def test_tramitar_plan_sin_navegador_da_enlace(run_cli, monkeypatch):
+    monkeypatch.delenv("ALC_NAVEGADOR", raising=False)
+    code, out, _ = run_cli("tramitar", "plan", "empadronamiento", "--navegador", "ninguno")
+    assert code == 0 and out["modo"] == "handoff"
+    assert "texpcod=ES02" in out["autenticacion"]["url"] and out["tramite"]["firma"] is True
+
+
+def test_tramitar_plan_agente(run_cli):
+    code, out, _ = run_cli("tramitar", "plan", "padron", "--navegador", "agente")
+    assert code == 0 and out["tramite"]["id"] == "empadronamiento"
+    assert "bpm.alicante.es" in out["hosts_sede"] and {d["id"] for d in out["datos"]} >= {"tipo", "finalidad"}

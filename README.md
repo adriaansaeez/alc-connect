@@ -107,8 +107,25 @@ El agente reenvía `url` e `instrucciones` tal cual. Antes puede llamar a `sede 
 pasarela Cl@ve rechazaba las peticiones de la sede de Novelda (error 202002, su sello electrónico renovado no está
 dado de alta en Cl@ve), así que el único acceso que funcionaba era el certificado digital. Cl@ve Móvil y el certificado instalado en el móvil funcionan
 desde el navegador del teléfono, así que el flujo cabe en una conversación de WhatsApp. Los modos siguientes
-(sesión delegada con navegador remoto, certificado local, apoderamiento) están analizados en
-[docs/autenticacion.md](docs/autenticacion.md).
+(certificado local, apoderamiento) están analizados en [docs/autenticacion.md](docs/autenticacion.md).
+
+### Tramitar con navegador (opcional)
+
+**El agente que tiene navegador tramita; el que no, da el enlace.** Con `tramitar` el agente declara qué
+navegador tiene (`--navegador ninguno|agente|cli`) y el CLI le da el plan adecuado. Con `cli`, el propio CLI
+mueve un navegador (local, remoto por CDP o Browserbase) con Playwright y devuelve una URL de **vista en
+directo** para mandarla por WhatsApp: la persona se identifica con Cl@ve y firma ella misma ahí, y el agente
+rellena el formulario con los datos que ella le dio.
+
+```sh
+alc instalar alicante --navegador                          # extra opcional: Playwright
+alc alicante tramitar plan empadronamiento --navegador agente
+alc alicante tramitar iniciar empadronamiento               # sesión + vista en directo
+```
+
+El CLI nunca escribe credenciales, nunca pulsa «Firmar» y no envía nada sin `--confirmar`. Hay riesgos de
+privacidad (un navegador en la nube ve la sesión de la persona) y legales que conviene leer antes de usarlo con
+gente real: **[docs/tramitar.md](docs/tramitar.md)**. Piloto: certificado de empadronamiento de Alicante.
 
 ## Salida y errores
 
@@ -122,6 +139,7 @@ stdout es siempre un documento JSON. Los errores van a stderr como `{"error": {.
 | `3` | hace falta identificarse: el error trae `autenticacion` (ver arriba) |
 | `4` | el CLI del municipio no está instalado: el error trae `instalar` |
 | `5` | bloqueado (403/429, página anti-bots) o servicio caído (5xx, timeout) tras los reintentos |
+| `6` | `tramitar`: no hay navegador (falta Playwright, el proveedor o la sesión); vuelve al enlace |
 | `7` | la web del ayuntamiento cambió (respuesta con forma inesperada) |
 
 Las salidas que hacen peticiones incluyen `reintentos`: una entrada por petición que falló una vez y se repitió.
@@ -142,11 +160,12 @@ Las salidas que hacen peticiones incluyen `reintentos`: una entrada por petició
 ```
 src/alc_connect/          router `alc` y registro de municipios (data/municipios.json)
 src/alc_connect/core/     librería común: http, errores, salida, caché, auth (handoff), cli_base
+src/alc_connect/tramitar/  modo «tramitar»: planes y salvaguardas (stdlib), sesiones (local/CDP/Browserbase), navegador.py (Playwright, opcional)
 src/alc_connect/plataformas/  código por plataforma, reutilizable: gestiona.py (sedes *.sedelectronica.es), sta.py (sedes TAO/T-Systems), deporsite.py (reservas deportivas), wordpress.py
 municipios/novelda/       paquete alc-novelda: citas.py (QSIGE), sede.py (configuración sobre plataformas.sta), web.py (WordPress)
 municipios/monforte/      paquete alc-monforte: solo configuración sobre plataformas.gestiona
 municipios/aspe/          paquete alc-aspe: sede.py (config. STA), deportes.py (config. Deporsite), oficinas.py, web.py
-docs/                     arquitectura, autenticación, cómo añadir un municipio
+docs/                     arquitectura, autenticación, tramitar con navegador, cómo añadir un municipio
 ```
 
 ## Desarrollo
