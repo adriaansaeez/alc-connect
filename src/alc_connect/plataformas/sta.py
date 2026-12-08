@@ -41,8 +41,9 @@ CLAVE_ERRORS = {
     "202002": "La pasarela Cl@ve no reconoce el certificado con el que la sede firma la petición (suele pasar cuando "
               "el ayuntamiento renueva su sello y no lo da de alta en Cl@ve). Es un problema del ayuntamiento: mientras "
               "dure, entra con certificado digital.",
-    "invalid.sp.domain": "La pasarela Cl@ve no tiene dado de alta el dominio de la sede como proveedor de "
-                         "servicio. Es un problema del ayuntamiento: mientras dure, entra con certificado digital.",
+    "invalid.sp.domain": "La pasarela Cl@ve no reconoce el dominio desde el que llega la petición. Pasa si la "
+                         "petición no lleva el Referer de la sede; si se repite desde el navegador, es un problema del "
+                         "alta del ayuntamiento en Cl@ve: mientras dure, entra con certificado digital.",
 }
 
 
