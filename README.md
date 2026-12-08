@@ -20,6 +20,7 @@ estable, errores con código de salida, reintentos solo de fallos puntuales, cac
 |---|---|---|
 | Novelda | **disponible** (0.1) | Cita previa (servicios, días y horas libres; reservar en experimental), catálogo de 100+ trámites de la sede con su ficha, enlaces de identificación a la carpeta ciudadana, noticias y agenda |
 | Monforte del Cid | planificado | — |
+| Aspe | **disponible** (0.1) | Catálogo de 78 trámites de la sede con su ficha, enlaces Cl@ve/certificado a la carpeta ciudadana (padrón, recibos, notificaciones...), pistas de pádel y tenis libres por día, oficinas y cómo pedir cita (no hay cita previa online), noticias |
 
 Además de los municipios hay un CLI **general** (`alc-base`, en `general/base/`) para trámites del Estado que son
 iguales en cualquier pueblo: DNI y pasaporte (requisitos, tasas, cuándo renovar, enlace a la cita previa con los
@@ -141,7 +142,9 @@ Las salidas que hacen peticiones incluyen `reintentos`: una entrada por petició
 ```
 src/alc_connect/          router `alc` y registro de municipios (data/municipios.json)
 src/alc_connect/core/     librería común: http, errores, salida, caché, auth (handoff), cli_base
-municipios/novelda/       paquete alc-novelda: citas.py (QSIGE), sede.py (TAO), web.py (WordPress)
+src/alc_connect/plataformas/  plataformas que comparten varios ayuntamientos: sta (sede TAO/T-Systems), deporsite (reservas deportivas)
+municipios/novelda/       paquete alc-novelda: citas.py (QSIGE), sede.py (config. STA), web.py (WordPress)
+municipios/aspe/          paquete alc-aspe: sede.py (config. STA), deportes.py (Deporsite), oficinas.py, web.py
 docs/                     arquitectura, autenticación, cómo añadir un municipio
 ```
 
