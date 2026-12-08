@@ -75,7 +75,8 @@ class FakeGestiona:
         self.links: dict[str, tuple] = {}
         self.page_no = 40
         self.reservas: list[dict] = []
-        self.clave_body = "<html><body><h1>Elige el método de identificación</h1></body></html>"
+        self.clave_body = ("<html><head><script>if (x) { div.style.display = 'none'; }</script></head><body>"
+                           "<h1>Seleccione el método de identificación</h1></body></html>")
 
     # --- utilidades de render ---
     def _id(self):

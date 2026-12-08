@@ -16,6 +16,7 @@ from alc_connect.core import cache
 from alc_connect.core.auth import AuthHandoff
 from alc_connect.core.errors import ApiShapeError, UsageError
 from alc_connect.core.http import HttpClient
+from alc_connect.plataformas.gestiona import clave_text
 
 from . import NAMESPACE
 from .htmlx import label_value_rows, select_options, text
@@ -230,7 +231,8 @@ def acceder(seccion: str) -> dict:
 
 
 CLAVE_ERRORS = {
-    "202002": "La pasarela Cl@ve no reconoce el certificado con el que la sede firma la petición (suele pasar cuando "
+    "202002": "La pasarela Cl@ve rechaza la petición SAML de la sede (invalid.connector.samlrequest: firma o certificado "
+              "del proveedor no válidos para Cl@ve; suele pasar cuando "
               "el ayuntamiento renueva su sello y no lo da de alta en Cl@ve). Es un problema del ayuntamiento: mientras "
               "dure, entra con certificado digital.",
     "invalid.sp.domain": "La pasarela Cl@ve no tiene dado de alta el dominio de la sede de Novelda como proveedor de "
@@ -249,14 +251,12 @@ def estado_clave(client: HttpClient) -> dict:
     relay = re.search(r'name="RelayState"\s+value="([^"]*)"', page)
     if not (action and saml):
         raise ApiShapeError("la sede no devolvió el formulario SAML hacia Cl@ve")
+    # Como el navegador: sin Origin/Referer de la sede la pasarela responde 500 invalid.sp.domain.
     resp = client.request("POST", action.group(1), form={"SAMLRequest": saml.group(1), "RelayState": relay.group(1) if relay else ""},
-                          # Como el navegador: la pasarela comprueba Origin/Referer y sin ellas da invalid.sp.domain.
-                          headers={"Origin": ROOT, "Referer": urls["clave"]},
-                          label="clave-pasarela", check=False)
-    body = resp.text
-    flat = re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", body))
+                          headers={"Origin": ROOT, "Referer": urls["clave"]}, label="clave-pasarela", check=False)
+    flat = clave_text(resp.text)
     code = re.search(r"\b(\d{6})\s*-\s*([a-z]+(?:\.[a-z]+)+)", flat)
-    named = code or re.search(r"\b([a-z]+(?:\.[a-z]+){2,})\b", flat)
+    named = code or re.search(r"\b((?:invalid|error|not)\.[a-z]+(?:\.[a-z]+)*)\b", flat)
     ok = resp.status < 400 and not named and "Se ha producido un error" not in flat
     out = {"metodo": "clave", "funciona": ok, "pasarela": action.group(1), "http_status": resp.status,
            "codigo_error": code.group(1) if code else None,

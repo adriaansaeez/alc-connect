@@ -588,9 +588,9 @@ class Gestiona:
                                                                  "RelayState": relay.group(1) if relay else ""},
                                    headers={"Origin": self.base.rstrip("/"), "Referer": self.url("/census")},
                                    label="clave-pasarela", check=False)
-        flat = re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", resp.text))
+        flat = clave_text(resp.text)
         code = re.search(r"\b(\d{6})\s*-\s*([a-z]+(?:\.[a-z]+)+)", flat)
-        named = code or re.search(r"\b([a-z]+(?:\.[a-z]+){2,})\b", flat)
+        named = code or re.search(r"\b((?:invalid|error|not)\.[a-z]+(?:\.[a-z]+)*)\b", flat)
         ok = resp.status < 400 and not named and "Se ha producido un error" not in flat
         out = {"metodo": "clave", "funciona": ok, "pasarela": form.group(1), "http_status": resp.status,
                "codigo_error": code.group(1) if code else None,
@@ -600,6 +600,13 @@ class Gestiona:
                                   "problema del ayuntamiento o de la pasarela; vuelve a probar más tarde o haz el "
                                   "trámite en persona.")
         return out
+
+
+def clave_text(page: str) -> str:
+    """Texto visible de una página de la pasarela Cl@ve (sin scripts ni estilos, que traen cosas como
+    `div.style.display` que parecen códigos de error)."""
+    page = re.sub(r"(?is)<(script|style)\b.*?</\1>", " ", page)
+    return re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", page))
 
 
 def _content(page: str) -> str:
