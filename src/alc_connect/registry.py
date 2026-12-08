@@ -46,11 +46,12 @@ def executable(m: dict) -> str | None:
     return shutil.which(m["comando"])
 
 
-def install_spec(m: dict) -> str:
+def install_spec(m: dict, extras: tuple[str, ...] = ()) -> str:
     repo = os.environ.get("ALC_REPO", load()["repositorio"])
     ref = os.environ.get("ALC_REF")
     at = f"@{ref}" if ref else ""
-    return f"{m['paquete']} @ git+{repo}{at}#subdirectory={m['subdirectorio']}"
+    name = m["paquete"] + (f"[{','.join(extras)}]" if extras else "")
+    return f"{name} @ git+{repo}{at}#subdirectory={m['subdirectorio']}"
 
 
 def public_view(m: dict) -> dict:

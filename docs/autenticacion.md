@@ -50,7 +50,14 @@ agente sigue con lo que no necesita identificación (cita, requisitos, plazos, d
 - Límite: el agente no puede leer el resultado (por ejemplo, descargar el certificado de empadronamiento por la
   persona). Lo mejor que puede hacer es llevarla a la página exacta y decirle qué pulsar.
 
-## Modo 2 (previsto): sesión delegada con navegador remoto
+## Modo 2 (implementado, piloto): tramitar en un navegador con la persona
+
+Implementado de forma distinta a lo que se pensó abajo: el CLI no guarda ni presta cookies. La persona se
+identifica y firma en un navegador (el del agente, uno local o uno remoto con vista en directo) y el agente
+rellena el formulario en ese mismo navegador. Todo está en [tramitar.md](tramitar.md). Lo que sigue es el
+análisis original, que sigue valiendo para los riesgos.
+
+### Idea original: sesión delegada con navegador remoto
 
 Para que el agente continúe *después* de que la persona se identifique:
 

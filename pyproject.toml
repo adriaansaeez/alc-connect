@@ -21,6 +21,11 @@ requires-python = ">=3.11"
 # así `alc` arranca en unas decenas de milisegundos y se instala en segundos.
 dependencies = []
 
+[project.optional-dependencies]
+# Modo «tramitar» con navegador (ver docs/tramitar.md). Opcional: sin él, todo funciona y `tramitar` devuelve el
+# enlace de siempre. `alc instalar <municipio> --navegador` lo instala junto al municipio.
+navegador = ["playwright>=1.48"]
+
 [project.urls]
 Homepage = "https://github.com/adriaansaeez/alc-connect"
 Issues = "https://github.com/adriaansaeez/alc-connect/issues"

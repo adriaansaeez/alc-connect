@@ -12,6 +12,10 @@ dependencies = [
     "alc-connect @ git+https://github.com/adriaansaeez/alc-connect",
 ]
 
+[project.optional-dependencies]
+# Modo «tramitar» con navegador (Playwright). `alc instalar alicante --navegador`.
+navegador = ["alc-connect[navegador] @ git+https://github.com/adriaansaeez/alc-connect"]
+
 [project.scripts]
 alc-alicante = "alc_alicante.cli:main"
 

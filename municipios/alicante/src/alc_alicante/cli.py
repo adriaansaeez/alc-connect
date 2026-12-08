@@ -12,8 +12,9 @@ from alc_connect import package_version as core_version
 from alc_connect.core.cli_base import JsonArgumentParser, parse_date
 from alc_connect.core.http import HttpClient
 from alc_connect.core.output import emit
+from alc_connect.tramitar import cli as tramitar_cli
 
-from . import citas, sede, web
+from . import citas, sede, tramitar, web
 from .version import VERSION
 
 MUNICIPIO = {"id": "alicante", "nombre": "Alicante / Alacant", "web": web.WEB, "sede": sede.ROOT,
@@ -47,6 +48,8 @@ def c_info(a):
                  "días y horas libres, reservar, consultar y anular con el código de cita.",
         "tramites": "Catálogo de servicios de la sede electrónica y ficha completa de cada trámite con su enlace online.",
         "sede": "Carpeta ciudadana (padrón, tributos, multas, expedientes) con identificación delegada en Cl@ve.",
+        "tramitar": "Hacer un trámite con la persona en un navegador (local, remoto o el del propio agente): ella se "
+                    "identifica y firma; el agente rellena. Sin navegador, devuelve el enlace. Piloto: empadronamiento.",
         "edictos": "Tablón de anuncios y edictos (RSS oficial).",
         "inhabiles": "Calendario de días inhábiles y si una fecha es hábil (cómputo de plazos).",
         "noticias": "Últimas noticias del ayuntamiento.", "agenda": "Agenda municipal de hoy, la semana y el mes."}}
@@ -142,6 +145,8 @@ def build_parser() -> argparse.ArgumentParser:
     x.set_defaults(func=lambda a: _wrap(sede.acceder(a.seccion)))
     ss.add_parser("estado-clave", help="comprueba si el acceso con Cl@ve de la sede funciona ahora mismo").set_defaults(
         func=_with(lambda cl, a: sede.estado_clave(cl)))
+
+    tramitar_cli.add_parser(sub, tramitar.TRAMITES, wrap=lambda d: _wrap(d))
 
     e = sub.add_parser("edictos", help="tablón de anuncios y edictos")
     e.add_argument("--buscar")

@@ -2,6 +2,7 @@
 
     alc municipios                 lista de municipios, su estado y si están instalados
     alc instalar NOVELDA           instala solo el CLI de ese municipio (uv tool, o pipx)
+    alc instalar ALICANTE --navegador   con el modo «tramitar» en navegador (Playwright)
     alc desinstalar NOVELDA
     alc doctor                     comprueba el entorno (uv/pipx, PATH, municipios instalados)
     alc NOVELDA ...                ejecuta `alc-novelda ...` (el CLI del municipio) con los mismos argumentos
@@ -39,9 +40,9 @@ def cmd_municipios(_: list[str]) -> dict:
     return {"count": len(items), "municipios": items}
 
 
-def _install_command(m: dict, upgrade: bool = False) -> list[str]:
+def _install_command(m: dict, upgrade: bool = False, navegador: bool = False) -> list[str]:
     tool = _installer()
-    spec = registry.install_spec(m)
+    spec = registry.install_spec(m, ("navegador",) if navegador else ())
     if tool is None:
         raise UsageError("no encuentro uv ni pipx para instalar el municipio",
                          hint="instala uv (https://docs.astral.sh/uv/) y repite", extra={"comando_manual": f"uv tool install '{spec}'"})
@@ -60,7 +61,11 @@ def cmd_instalar(args: list[str]) -> dict:
         m = registry.find(name)
         if m["estado"] != "disponible":
             raise UsageError(f"{m['nombre']} todavía no tiene CLI (estado: {m['estado']})")
-        cmd = _install_command(m, upgrade="--actualizar" in flags or "--force" in flags)
+        if "--navegador" in flags and "tramitar" not in m.get("capacidades", []):
+            raise UsageError(f"{m['nombre']} todavía no tiene modo «tramitar» con navegador",
+                             hint="instálalo sin --navegador; `alc municipios` dice cuáles lo tienen")
+        cmd = _install_command(m, upgrade="--actualizar" in flags or "--force" in flags,
+                               navegador="--navegador" in flags)
         if "--imprimir" in flags or "--dry-run" in flags:
             results.append({"municipio": m["id"], "comando": cmd, "ejecutado": False})
             continue

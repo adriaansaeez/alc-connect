@@ -100,7 +100,8 @@
         "edictos",
         "inhabiles",
         "noticias",
-        "agenda"
+        "agenda",
+        "tramitar"
       ],
       "web": "https://www.alicante.es",
       "sede": "https://sedeelectronica.alicante.es",
