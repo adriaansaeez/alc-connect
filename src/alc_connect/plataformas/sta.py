@@ -38,7 +38,8 @@ _KEYS = {
 }
 
 CLAVE_ERRORS = {
-    "202002": "La pasarela Cl@ve no reconoce el certificado con el que la sede firma la petición (suele pasar cuando "
+    "202002": "La pasarela Cl@ve rechaza la petición SAML de la sede (invalid.connector.samlrequest: firma o certificado "
+              "del proveedor no válidos para Cl@ve; suele pasar cuando "
               "el ayuntamiento renueva su sello y no lo da de alta en Cl@ve). Es un problema del ayuntamiento: mientras "
               "dure, entra con certificado digital.",
     "invalid.sp.domain": "La pasarela Cl@ve no reconoce el dominio desde el que llega la petición. Pasa si la "
@@ -256,11 +257,13 @@ class Sede:
                               form={"SAMLRequest": saml.group(1), "RelayState": relay.group(1) if relay else ""},
                               headers={"Referer": urls["clave"], "Origin": self.root},
                               label="clave-pasarela", check=False)
-        flat = re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", resp.text))
+        # Sin scripts ni estilos: traen cosas como `div.style.display` que parecen códigos de error.
+        visible = re.sub(r"(?is)<(script|style)\b.*?</\1>", " ", resp.text)
+        flat = re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", visible))
         code = re.search(r"\b(\d{6})\s*-\s*([a-z]+(?:\.[a-z]+)+)", flat)
         # Un error sin código numérico sale como «invalid.sp.domain»; solo se busca si la página habla de error,
         # porque la pantalla buena también tiene dominios (clave.gob.es) en el texto.
-        named = code or (re.search(r"\b((?:invalid|error|untrusted)(?:\.[a-z]+){2,})\b", flat) if "rror" in flat else None)
+        named = code or (re.search(r"\b((?:invalid|error|not|untrusted)(?:\.[a-z]+){1,})\b", flat) if "rror" in flat else None)
         ok = resp.status < 400 and not named and "Se ha producido un error" not in flat
         out = {"metodo": "clave", "funciona": ok, "pasarela": action.group(1), "http_status": resp.status,
                "codigo_error": code.group(1) if code else None,

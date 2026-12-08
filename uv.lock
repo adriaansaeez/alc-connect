@@ -8,6 +8,7 @@ members = [
     "alc-aspe",
     "alc-base",
     "alc-connect",
+    "alc-monforte",
     "alc-novelda",
 ]
 
@@ -54,6 +55,7 @@ dev = [
     { name = "alc-alicante" },
     { name = "alc-aspe" },
     { name = "alc-base" },
+    { name = "alc-monforte" },
     { name = "alc-novelda" },
     { name = "pytest" },
 ]
@@ -65,9 +67,21 @@ dev = [
     { name = "alc-alicante", editable = "municipios/alicante" },
     { name = "alc-aspe", editable = "municipios/aspe" },
     { name = "alc-base", editable = "general/base" },
+    { name = "alc-monforte", editable = "municipios/monforte" },
     { name = "alc-novelda", editable = "municipios/novelda" },
     { name = "pytest", specifier = ">=8.3" },
 ]
+
+[[package]]
+name = "alc-monforte"
+version = "0.1.0"
+source = { editable = "municipios/monforte" }
+dependencies = [
+    { name = "alc-connect" },
+]
+
+[package.metadata]
+requires-dist = [{ name = "alc-connect", editable = "." }]
 
 [[package]]
 name = "alc-novelda"

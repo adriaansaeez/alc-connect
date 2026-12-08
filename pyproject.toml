@@ -44,6 +44,7 @@ alc-novelda = { workspace = true }
 alc-base = { workspace = true }
 alc-aspe = { workspace = true }
 alc-alicante = { workspace = true }
+alc-monforte = { workspace = true }
 
 [dependency-groups]
 dev = [
@@ -52,6 +53,7 @@ dev = [
     "alc-base",
     "alc-aspe",
     "alc-alicante",
+    "alc-monforte",
 ]
 
 [tool.pytest.ini_options]

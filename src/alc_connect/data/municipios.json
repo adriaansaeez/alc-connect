@@ -51,22 +51,31 @@
       "tipo": "municipio"
     },
     {
-      "id": "monforte-del-cid",
+      "id": "monforte",
       "nombre": "Monforte del Cid",
       "comarca": "Vinalopó Medio",
       "ine": "03088",
-      "estado": "planificado",
-      "comando": "alc-monforte-del-cid",
-      "paquete": "alc-monforte-del-cid",
-      "subdirectorio": "municipios/monforte-del-cid",
+      "estado": "disponible",
+      "comando": "alc-monforte",
+      "paquete": "alc-monforte",
+      "subdirectorio": "municipios/monforte",
       "alias": [
         "monforte",
-        "monforte del cid"
+        "monforte del cid",
+        "monforte-del-cid"
       ],
-      "capacidades": [],
+      "capacidades": [
+        "citas",
+        "tramites",
+        "tablon",
+        "sede",
+        "noticias",
+        "agenda"
+      ],
       "web": "https://www.monfortedelcid.es",
-      "sede": null,
-      "tipo": "municipio"
+      "sede": "https://monfortedelcid.sedelectronica.es",
+      "tipo": "municipio",
+      "plataforma": "gestiona"
     },
     {
       "id": "alicante",
