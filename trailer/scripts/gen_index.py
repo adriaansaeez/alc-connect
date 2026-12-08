@@ -1,15 +1,15 @@
 import json
-scenes=[("s01",0,4),("s02",4,12),("s03",16,6),("s04",22,4),("s05",26,8),("s06",34,8),("s07",42,6),("s08",48,6),("s09",54,10),("s10",64,6)]
-TOTAL=70
+scenes=[("s01",0,3.25),("s02",3.25,9),("s03",12.25,15),("s07",27.25,6),("s09",33.25,12),("s10",45.25,5.75)]
+TOTAL=51
 sfx=[("blip",0.05)]
-sfx+=[("click",4+t) for t in [1.2,2.4,3.3,5.2,5.7,6.1,7.0,7.9,8.4,9.6]]
-sfx+=[("whoosh",16.1),("pop",17.0)]
-sfx+=[("click",22.5),("blip",23.9)]
-sfx+=[("blip",26+t) for t in [1.9,3.7,4.5]]
-sfx+=[("blip",42+t) for t in [0,0.55,1.5,2.05,3,3.55,4.5,5.05]]
-sfx+=[("blip",48.4),("whoosh",49.3)]+[("pop",48+2.4+0.25*i) for i in range(4)]
-sfx+=[("pop",54+1.4+0.32*i) for i in range(5)]
-sfx+=[("whoosh",63.7)]
+sfx+=[("click",3.25+t*0.75) for t in [1,2,3,4,4.5,5,6,7,8,9]]
+C=12.25
+sfx+=[("blip",C+t) for t in [0.75,1.5,3.75,6.0,6.75,9.0,9.75,13.5]]
+sfx+=[("pop",C+t) for t in [3.0,5.25,8.0,11.6,12.2]]+[("click",C+10.5),("whoosh",C+10.85)]
+sfx+=[("blip",27.25+t) for t in [0,0.45,1.5,1.95,3,3.45,4.5,4.95]]
+M=33.25
+sfx+=[("pop",M+t) for t in [0.3,0.5,0.7,0.9]]+[("whoosh",M+3.5)]
+sfx+=[("pop",M+3.75+(1.4+0.32*i)/1.18) for i in range(5)]
 hosts="\n".join(f'''      <div id="{s}" data-composition-id="{s}" data-composition-src="compositions/{s}.html" data-start="{a}" data-duration="{d}" data-track-index="1" data-track-kind="graphics" data-width="1920" data-height="1080"></div>''' for s,a,d in scenes)
 vol={"click":0.7,"blip":0.8,"whoosh":0.6,"pop":0.7}
 dur={"click":0.06,"blip":0.34,"whoosh":0.7,"pop":0.12}

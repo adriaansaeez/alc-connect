@@ -16,9 +16,9 @@
       const tl = gsap.timeline({ paused: true });
       
       tl.fromTo("#s01-q", { scale: 0.96, transformOrigin: "100% 100%" }, { scale: 1, duration: 0.5, ease: "back.out(1.6)" }, 0);
-      tl.fromTo("#s01-dots", { opacity: 0, scale: 0.8, transformOrigin: "0% 100%" }, { opacity: 1, scale: 1, duration: 0.3, ease: "back.out(2)" }, 1.6);
-      tl.fromTo("#s01-dots span", { y: 0 }, { y: -10, duration: 0.22, stagger: 0.11, yoyo: true, repeat: 5, ease: "sine.inOut" }, 1.8);
-      tl.to(["#s01-q", "#s01-dots", "#s01-time"], { y: -60, opacity: 0, duration: 0.35, ease: "power2.in" }, 3.55);
+      tl.fromTo("#s01-dots", { opacity: 0, scale: 0.8, transformOrigin: "0% 100%" }, { opacity: 1, scale: 1, duration: 0.25, ease: "back.out(2)" }, 1.0);
+      tl.fromTo("#s01-dots span", { y: 0 }, { y: -10, duration: 0.22, stagger: 0.1, yoyo: true, repeat: 3, ease: "sine.inOut" }, 1.15);
+      tl.to(["#s01-q", "#s01-dots", "#s01-time"], { y: -60, opacity: 0, duration: 0.3, ease: "power2.in" }, 2.65);
       window.__timelines["s01"] = tl;
     })();
   </script>
