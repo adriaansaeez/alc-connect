@@ -18,7 +18,7 @@ solo necesita la URL de su sede (ver `src/alc_monforte/cli.py`).
 | `citas dias AGENDA` | Días con hueco | no |
 | `citas horas AGENDA -f FECHA` | Horas libres | no |
 | `citas proxima AGENDA` | Primer día con hueco y sus horas | no |
-| `citas reservar AGENDA -f FECHA --hora HH:MM --nif --nombre --apellido1 [...] [--confirmar]` | **Experimental.** Sin `--confirmar` recorre el asistente hasta el último paso y no envía nada | no (pide DNI y nombre) |
+| `citas reservar AGENDA -f FECHA --hora HH:MM --nif --nombre --apellido1 [...] [--confirmar]` | **Experimental.** Sin `--confirmar` recorre el asistente hasta el último paso y no envía nada | no (pide DNI y nombre). La simulación elige día y hora en la sede, que puede apartar ese hueco unos minutos |
 | `citas consultar --nif --numero` | **Experimental.** Ver una cita con el número de cita | número de cita |
 | `tramites [PALABRAS] [--online]` | Busca en el catálogo de la sede (100+ trámites) | no |
 | `tramite ID\|NOMBRE` | Ficha: descripción, requisitos, documentos (obligatorios/opcionales, validez), plazos, normativa | handoff Cl@ve si es online |

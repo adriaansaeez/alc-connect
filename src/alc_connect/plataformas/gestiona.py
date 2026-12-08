@@ -208,7 +208,8 @@ def parse_radios(page: str, name: str) -> list[dict]:
                 if low.startswith("horario"):
                     item["horario"] = part.split(":", 1)[1].strip()
                 elif low.startswith("primer dia disponible"):
-                    item["primer_dia_disponible"] = _iso(part.split(":", 1)[1])
+                    # Lo que dice la ficha de la agenda, no el calendario: puede ser un día ya lleno.
+                    item["primer_dia_publicado"] = _iso(part.split(":", 1)[1])
                 elif part:
                     item.setdefault("medios", []).append(part)
         out.append(item)
@@ -379,7 +380,9 @@ class Gestiona:
             step = self._submit(self._start(), "next", {"appointmentAttention": s["radio"]}, "citaprevia-agendas")
             agendas = [{k: v for k, v in a.items() if k != "radio"} for a in parse_radios(step.page, "appointmentDiary")]
             out.append({"id": s["id"], "nombre": s["nombre"], "agendas": agendas})
-        data = {"servicios": out, "consultado": datetime.now().astimezone().isoformat(timespec="seconds")}
+        data = {"servicios": out, "nota": "primer_dia_publicado es lo que anuncia la agenda, no el calendario real: "
+                                          "los días con hueco de verdad salen de `citas dias` o `citas proxima`.",
+                "consultado": datetime.now().astimezone().isoformat(timespec="seconds")}
         cache.save(self.namespace, "gestiona-citas", data)
         return data | {"desde_cache": False}
 
@@ -462,8 +465,8 @@ class Gestiona:
                 return base | {"fecha": d["fecha"], "dia_semana": d["dia_semana"], "count": len(hours),
                                "horas": [h["hora"] for h in hours],
                                "otros_dias_libres": [x["fecha"] for x in dates if x["fecha"] != d["fecha"]]}
-        return base | {"fecha": None, "count": 0, "horas": [], "motivo": "no hay huecos libres en esta agenda",
-                       "primer_dia_disponible": a.get("primer_dia_disponible")}
+        return base | {"fecha": None, "count": 0, "horas": [],
+                       "motivo": "no hay huecos libres en el calendario de esta agenda ahora mismo"}
 
     def reservar(self, query: str, fecha: date, hora: str, persona: dict, *, confirmar: bool = False,
                  servicio: str | None = None) -> dict:
@@ -583,6 +586,7 @@ class Gestiona:
             raise ApiShapeError("la sede no devolvió el formulario de Cl@ve en la página de identificación")
         resp = self.client.request("POST", form.group(1), form={"SAMLRequest": saml.group(1),
                                                                  "RelayState": relay.group(1) if relay else ""},
+                                   headers={"Origin": self.base.rstrip("/"), "Referer": self.url("/census")},
                                    label="clave-pasarela", check=False)
         flat = re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", resp.text))
         code = re.search(r"\b(\d{6})\s*-\s*([a-z]+(?:\.[a-z]+)+)", flat)

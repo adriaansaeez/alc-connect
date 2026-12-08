@@ -68,7 +68,7 @@ def test_citas_servicios_con_agendas(run_cli, server):
     padron = next(s for s in out["servicios"] if s["nombre"] == "Padrón Municipal de Habitantes")
     cert = padron["agendas"][0]
     assert cert["id"] == "70ce148e-c296-4d2d-9f41-1716329b402a"
-    assert cert["horario"] == "L-V de 9:00 a 14:00" and cert["primer_dia_disponible"] == "2026-12-09"
+    assert cert["horario"] == "L-V de 9:00 a 14:00" and cert["primer_dia_publicado"] == "2026-12-09"
     assert cert["medios"] == ["Presencial"] and cert["observaciones"].startswith("ESTO ES UNA CITA DE: CERTIFICADO EMPADRONAMIENTO\n")
     n = len(server.calls)
     code, out, _ = run_cli("citas", "servicios")
@@ -88,7 +88,7 @@ def test_citas_dias_y_horas(run_cli, server):
 
 def test_citas_agenda_sin_huecos(run_cli):
     code, out, _ = run_cli("citas", "proxima", "altas")
-    assert code == 0 and out["fecha"] is None and out["primer_dia_disponible"] == "2026-12-09"
+    assert code == 0 and out["fecha"] is None and "primer_dia_disponible" not in out
     code, out, _ = run_cli("citas", "horas", "altas", "-f", "2026-12-10")
     assert out["count"] == 0 and out["dias_libres"] == []
 
@@ -166,6 +166,9 @@ def test_estado_clave(run_cli, server):
     assert code == 0 and out["funciona"] is True
     post = server.calls[-1]
     assert post[0] == "POST" and post[2] == {"SAMLRequest": "UEVQRQ==", "RelayState": "_Sgt-HKr"}
+    # sin Origin/Referer de la sede la pasarela real responde 500 invalid.sp.domain
+    assert server.headers[-1]["Origin"] == "https://monfortedelcid.sedelectronica.es"
+    assert server.headers[-1]["Referer"] == "https://monfortedelcid.sedelectronica.es/census"
     server.clave_body = "<html>Se ha producido un error 202002 - invalid.connector.samlrequest - Error</html>"
     code, out, _ = run_cli("sede", "estado-clave")
     assert out["funciona"] is False and out["codigo_error"] == "202002"
@@ -197,3 +200,4 @@ def test_live_catalogo_y_citas(tmp_path, monkeypatch):
     agenda = servicios[0]["agendas"][0]
     g.dias(agenda["id"])
     assert g.tablon()["anuncios"]
+    assert g.estado_clave()["funciona"] is True

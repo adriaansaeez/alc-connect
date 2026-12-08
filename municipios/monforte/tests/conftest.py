@@ -68,6 +68,7 @@ class FakeGestiona:
 
     def __init__(self):
         self.calls: list[tuple[str, str, dict]] = []
+        self.headers: list[dict] = []
         self.counter = itertools.count(20)
         self.state: dict = {}
         self.radios: dict[str, str] = {}
@@ -149,6 +150,7 @@ class FakeGestiona:
         url = req.full_url
         body = {k: v[0] for k, v in parse_qs((req.data or b"").decode(), keep_blank_values=True).items()}
         self.calls.append((req.get_method(), url, body))
+        self.headers.append(dict(req.header_items()))
         path = url[len(SEDE):] if url.startswith(SEDE) else url
         if path == "/dossier":
             return _html((FIX / "dossier.html").read_text(), url=SEDE + "/dossier.4")
