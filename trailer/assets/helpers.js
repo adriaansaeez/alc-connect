@@ -33,4 +33,22 @@ window.ALCH = {
     tl.fromTo(o, { n: 0 }, { n: text.length, duration: text.length / cps, ease: "none",
       onUpdate: () => { el.textContent = text.slice(0, Math.round(o.n)); } }, at);
   },
+  // Barra de estado y barra de inicio de un iPhone dentro de .scr
+  iphone(scr) {
+    const sb = document.createElement("div"); sb.className = "sb";
+    sb.innerHTML = '<span class="tm">9:41</span><i class="di"></i>' +
+      '<svg width="96" height="18" viewBox="0 0 96 18"><g fill="#000"><rect x="0" y="12" width="4" height="6" rx="1"/><rect x="6" y="9" width="4" height="9" rx="1"/><rect x="12" y="5" width="4" height="13" rx="1"/><rect x="18" y="1" width="4" height="17" rx="1"/>' +
+      '<path d="M38 4.5a14 14 0 0 1 18 0l-2 2.2a11 11 0 0 0-14 0zM41.5 8.4a9 9 0 0 1 11 0l-2 2.2a6 6 0 0 0-7 0zM45 12.3a3.5 3.5 0 0 1 4 0L47 15z"/>' +
+      '<rect x="64" y="2" width="27" height="14" rx="4" fill="none" stroke="#000" stroke-opacity=".4" stroke-width="1.5"/><rect x="66.5" y="4.5" width="22" height="9" rx="2"/><rect x="92.5" y="7" width="2" height="5" rx="1" fill-opacity=".4"/></g></svg>';
+    scr.appendChild(sb);
+    const h = document.createElement("div"); h.className = "home"; scr.appendChild(h);
+  },
+  // Teclado de iOS en español
+  keyboard(el, sug = ["el", "la", "de"]) {
+    const row = (ks) => '<div class="row">' + ks.map((k) => {
+      const c = k.length > 1 ? (k === "espacio" ? "k sp" : "k g") : "k";
+      return '<i class="' + c + '" style="font-style:normal">' + k + "</i>"; }).join("") + "</div>";
+    el.innerHTML = '<div class="sug">' + sug.map((w) => "<span>" + w + "</span>").join("") + "</div>" +
+      row("qwertyuiop".split("")) + row("asdfghjklñ".split("")) + row(["⇧", ..."zxcvbnm".split(""), "⌫"]) + row(["123", "espacio", "intro"]);
+  },
 };

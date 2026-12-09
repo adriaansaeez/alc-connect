@@ -38,3 +38,5 @@ Los cortes caen en los compases de la música (3/8, un compás = 0,75 s, el prim
 - `assets/img/`: logos de Muse, Claude, Grok, OpenAI, Gemini, OpenClaw, Copilot, Perplexity, Mistral, DeepSeek y Manus de [lobehub/icons](https://github.com/lobehub/lobe-icons), GitHub de
   [Simple Icons](https://simpleicons.org) Instinct va como una «I» con su tipografía. Son marcas de sus dueños y se usan solo para
   decir con qué funciona.
+
+Emojis: subconjunto de Noto Color Emoji (SIL Open Font License 1.1), en `assets/fonts/emoji.woff2`.
