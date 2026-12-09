@@ -1,0 +1,107 @@
+<template>
+  <style>
+    #root { position: absolute; inset: 0; overflow: hidden; }
+    #s03-cam { position: absolute; left: 300px; top: -80px; width: 540px; height: 1170px; }
+    .s03-lnk { align-self: flex-end; width: 340px; border-radius: 22px; overflow: hidden; margin-right: 2px; }
+    .s03-lnk .im1 { height: 150px; background: var(--blue); color: #fff; padding: 26px 24px; }
+    .s03-lnk .im1 b { display: block; font: 900 34px var(--sans); letter-spacing: -0.03em; }
+    .s03-lnk .im1 span { font: 500 16px var(--sans); opacity: .85; }
+    .s03-lnk .ft { background: #e9e9eb; padding: 12px 18px; font: 600 18px var(--sans); color: #000; }
+    .s03-lnk .ft small { display: block; font: 400 15px var(--sans); color: #8e8e93; margin-top: 2px; }
+    .s03-btn { margin: 10px -6px 2px; padding: 12px; border-radius: 16px; background: #fff; color: var(--blue); text-align: center; font-weight: 600; }
+    .s03-pdf { align-self: flex-start; display: flex; align-items: center; gap: 14px; padding: 14px 18px 14px 14px; border-radius: 20px; background: #e9e9eb; font: 600 18px var(--sans); color: #000; }
+    .s03-pdf b { width: 44px; height: 54px; border-radius: 6px; background: var(--red); color: #fff; display: grid; place-items: center; font: 900 13px var(--sans); }
+    .s03-pdf small { display: block; font-weight: 400; color: #8e8e93; font-size: 15px; margin-top: 2px; }
+    #s03-dim { position: absolute; inset: 0; background: rgba(0,0,0,.28); z-index: 25; }
+    #s03-sheet { position: absolute; left: 10px; right: 10px; bottom: 10px; height: 420px; background: #fff; border-radius: 40px 40px 70px 70px; z-index: 26; padding: 22px 34px; font-family: var(--sans); }
+    #s03-sheet .gb { width: 50px; height: 6px; border-radius: 3px; background: #d1d1d6; margin: 0 auto 22px; }
+    #s03-sheet h4 { font: 700 30px var(--sans); color: #000; }
+    #s03-sheet p { font: 400 18px var(--sans); color: #8e8e93; margin: 6px 0 22px; }
+    #s03-sheet div.c { font: 600 23px var(--sans); color: #000; padding: 15px 0; border-top: 1px solid #e5e5ea; display: flex; align-items: center; gap: 12px; }
+    #s03-sheet div.c i { width: 28px; height: 28px; border-radius: 50%; background: #34c759; color: #fff; display: grid; place-items: center; font: 900 15px var(--sans); font-style: normal; }
+    #s03-m1, #s03-m2, #s03-m3a, #s03-m3, #s03-m4a, #s03-m4, #s03-m5, #s03-m6, #s03-m6b, #s03-m7, #s03-m8, #s03-m8b, #s03-k1, #s03-k2, #s03-dim, #s03-sheet { display: none; }
+    .s03-t { position: absolute; left: 1000px; width: 870px; top: 400px; font-size: 112px; }
+  </style>
+  <div id="root" data-composition-id="s03" data-width="1920" data-height="1080">
+    <div class="glow"></div>
+    <div id="s03-cam" data-layout-ignore>
+      <div class="iph" style="left:0;top:0"><div class="scr" id="s03-scr">
+        <div class="view">
+          <div class="hd"><div class="back"><svg width="14" height="22" viewBox="0 0 14 22"><path d="M11 2 3 11l8 9" fill="none" stroke="#000" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div class="ins">I</div><div class="nm">Instinct ›</div></div>
+          <div class="msgs" data-layout-allow-overlap data-layout-allow-occlusion>
+            <div class="im out t">Necesito el certificado de empadronamiento. ¿Por dónde empiezo?</div>
+            <div class="s03-lnk" id="s03-m1"><div class="im1"><b>ALC Connect</b><span>Los trámites de tu ayuntamiento, desde tu agente</span></div><div class="ft">adriaansaeez/alc-connect<small>github.com</small></div></div>
+            <div class="chip" id="s03-m2"><span class="lg">A</span>ALC Connect <code>instalar</code><span class="sp" id="s03-s1"></span><span class="ok" id="s03-k1">✓</span></div>
+            <div class="im in" id="s03-m3a">Listo, ya lo tengo 🙌 ¿De qué municipio eres?</div>
+            <div class="im in t" id="s03-m3"><div id="s03-list"><div class="opt">📍 Alicante</div><div class="opt">📍 Elche</div><div class="opt">📍 Novelda</div><div class="opt">📍 Aspe</div><div class="opt">📍 Monforte del Cid</div><div class="opt soon">⏳ Elda · pronto</div></div></div>
+            <div class="pick" id="s03-m4a"><i>✓</i>¿De qué municipio eres?</div>
+            <div class="im out t" id="s03-m4">Alicante</div>
+            <div class="chip" id="s03-m5"><span class="lg">A</span>Alicante <code>instalar</code><span class="sp" id="s03-s2"></span><span class="ok" id="s03-k2">✓</span></div>
+            <div class="im in" id="s03-m6">Todo listo. He rellenado la solicitud del certificado con tus datos ✍️</div>
+            <div class="chip" id="s03-m6b"><span class="lg">A</span>Alicante <code>empadronamiento</code><span class="ok">✓</span></div>
+            <div class="im in t" id="s03-m7">Solo falta que te identifiques y firmes 🔐<div class="s03-btn" id="s03-btn">Identificarme con Cl@ve</div></div>
+            <div class="im in" id="s03-m8">Presentado ✅ Aquí tienes tu certificado:</div>
+            <div class="s03-pdf" id="s03-m8b"><b>PDF</b><span>certificado_empadronamiento.pdf<small>Ayuntamiento de Alicante · 1 página</small></span></div>
+          </div>
+          <div class="inp"><div class="pl">+</div><div class="fld"><span class="ph">Mensaje a Instinct</span></div></div>
+        </div>
+        <div id="s03-dim"></div>
+        <div id="s03-sheet" data-layout-allow-overlap data-layout-allow-occlusion><div class="gb"></div><h4>Cl@ve</h4><p>Identificación y firma electrónica</p><div class="c" id="s03-c1"><i>✓</i>Identidad verificada</div><div class="c" id="s03-c2"><i>✓</i>Solicitud firmada</div></div>
+        <div class="tap" id="s03-tap"></div>
+      </div></div>
+    </div>
+    <div class="big s03-t" id="s03-t1">Se instala <b>desde el chat.</b></div>
+    <div class="big s03-t" id="s03-t2">Solo tu <b>municipio.</b></div>
+    <div class="big s03-t" id="s03-t3">Nunca más <b>un formulario.</b></div>
+    <div class="big s03-t" id="s03-t4">Tú solo te identificas <b>y firmas.</b></div>
+  </div>
+  <script>
+    (() => {
+      ALCH.iphone(document.getElementById("s03-scr"));
+      const tl = gsap.timeline({ paused: true });
+      const show = { "#s03-m1": [0.75, "block"], "#s03-m2": [1.5, "inline-flex"], "#s03-m3a": [3.75, "block"], "#s03-m3": [3.95, "block"],
+        "#s03-m4a": [6.0, "inline-flex"], "#s03-m4": [6.0, "block"], "#s03-m5": [6.75, "inline-flex"], "#s03-m6": [9.0, "block"], "#s03-m6b": [9.2, "inline-flex"],
+        "#s03-m7": [9.75, "block"], "#s03-m8": [13.5, "block"], "#s03-m8b": [13.7, "flex"] };
+      tl.fromTo("#s03-cam", { y: 30, opacity: 0, scale: 1.3, transformOrigin: "50% 100%" }, { y: 0, opacity: 1, scale: 1.3, duration: 0.3, ease: "power3.out" }, 0);
+      Object.entries(show).forEach(([s, [at, d]]) => {
+        tl.set(s, { display: d }, at);
+        const out = s === "#s03-m1" || s === "#s03-m4";
+        tl.fromTo(s, { opacity: 0, y: 30, scale: 0.92, transformOrigin: out ? "100% 100%" : "0% 100%" }, { opacity: 1, y: 0, scale: 1, duration: 0.26, ease: "back.out(1.7)" }, at);
+      });
+      tl.fromTo(["#s03-s1", "#s03-s2"], { rotation: 0 }, { rotation: 1440, duration: 8, ease: "none" }, 1.5);
+      tl.set("#s03-s1", { display: "none" }, 3.0); tl.set("#s03-k1", { display: "grid" }, 3.0);
+      tl.fromTo("#s03-k1", { scale: 0 }, { scale: 1, duration: 0.2, ease: "back.out(3)" }, 3.0);
+      tl.set("#s03-s2", { display: "none" }, 8.0); tl.set("#s03-k2", { display: "grid" }, 8.0);
+      tl.fromTo("#s03-k2", { scale: 0 }, { scale: 1, duration: 0.2, ease: "back.out(3)" }, 8.0);
+      // la lista se recorre y se queda en Alicante
+      const items = document.querySelectorAll("#s03-list .opt");
+      [1, 2, 3, 4, 0].forEach((i, j) => {
+        tl.to(items[i], { backgroundColor: "rgba(0,87,184,0.14)", duration: 0.06 }, 4.35 + j * 0.18);
+        if (j < 4) tl.to(items[i], { backgroundColor: "rgba(0,87,184,0)", duration: 0.06 }, 4.5 + j * 0.18);
+      });
+      tl.to(items[0], { backgroundColor: "#0057b8", color: "#ffffff", duration: 0.12 }, 5.25);
+      // cámara: se acerca a la lista y a Cl@ve
+      tl.to("#s03-cam", { scale: 1.45, y: 30, duration: 0.6, ease: "power2.inOut" }, 3.8);
+      tl.to("#s03-cam", { scale: 1.3, y: 0, duration: 0.6, ease: "power2.inOut" }, 6.0);
+      tl.to("#s03-cam", { scale: 1.4, duration: 0.6, ease: "power2.inOut" }, 10.3);
+      tl.to("#s03-cam", { scale: 1.3, duration: 0.6, ease: "power2.inOut" }, 13.2);
+      // toque en el botón, Cl@ve y vuelta al chat
+      tl.set("#s03-tap", { left: 212, top: 1010 }, 0);
+      tl.fromTo("#s03-tap", { opacity: 0, scale: 0.4 }, { opacity: 1, scale: 1, duration: 0.15 }, 10.5);
+      tl.to("#s03-tap", { opacity: 0, scale: 1.6, duration: 0.3 }, 10.65);
+      tl.to("#s03-btn", { scale: 0.95, duration: 0.08, yoyo: true, repeat: 1 }, 10.5);
+      tl.set(["#s03-dim", "#s03-sheet"], { display: "block" }, 10.85);
+      tl.fromTo("#s03-dim", { opacity: 0 }, { opacity: 1, duration: 0.3 }, 10.85);
+      tl.fromTo("#s03-sheet", { yPercent: 110 }, { yPercent: 0, duration: 0.35, ease: "power3.out" }, 10.85);
+      tl.fromTo("#s03-c1", { opacity: 0, x: -20 }, { opacity: 1, x: 0, duration: 0.2 }, 11.6);
+      tl.fromTo("#s03-c2", { opacity: 0, x: -20 }, { opacity: 1, x: 0, duration: 0.2 }, 12.2);
+      tl.to("#s03-sheet", { yPercent: 110, duration: 0.3, ease: "power3.in" }, 12.9);
+      tl.to("#s03-dim", { opacity: 0, duration: 0.3 }, 12.9);
+      tl.set(["#s03-dim", "#s03-sheet"], { display: "none" }, 13.25);
+      // rótulos a la derecha, uno cada vez
+      const T = [["#s03-t1", 0.75, 5.0], ["#s03-t2", 5.25, 8.8], ["#s03-t3", 9.0, 11.8], ["#s03-t4", 12.0, 15.5]];
+      T.forEach(([s, a, b]) => { tl.fromTo(s, { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: 0.3, ease: "power3.out" }, a); if (b < 15) tl.to(s, { opacity: 0, y: -20, duration: 0.2 }, b); });
+      window.__timelines["s03"] = tl;
+    })();
+  </script>
+</template>

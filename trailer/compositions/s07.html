@@ -1,0 +1,35 @@
+<template>
+  <style>
+    #root { position: absolute; inset: 0; overflow: hidden; --scrbg: #fff; }
+    .s07-card { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; }
+    .s07-card .im { position: absolute; font-size: 62px; max-width: 1300px; padding: 28px 46px; border-radius: 62px; line-height: 1.22; }
+    .s07-card .im.out { right: 240px; top: 220px; }
+    .s07-card .im.in { left: 240px; top: 520px; max-width: 1400px; }
+    .s07-card .im.in b { color: var(--blue); font-weight: 600; }
+    .s07-card .chip { position: absolute; left: 240px; top: 700px; font-size: 30px; padding: 10px 14px 10px 14px; gap: 14px; border-radius: 40px; border-width: 2.5px; }
+    .s07-card .chip .lg, .s07-card .chip .ok { width: 40px; height: 40px; font-size: 22px; border-radius: 11px; }
+    .s07-card .chip .ok { border-radius: 50%; }
+    .s07-card .chip code { font-size: 28px; }
+  </style>
+  <div id="root" data-composition-id="s07" data-width="1920" data-height="1080">
+    <div class="glow"></div>
+    <div class="s07-card" id="s07-c0"><div class="im out t">Saca mi certificado de empadronamiento</div><div class="im in t">Te paso el enlace de Cl@ve y <b>lo pido yo</b> 👍</div><div class="chip"><span class="lg">A</span>Alicante <code>empadronamiento</code><span class="ok">✓</span></div></div>
+    <div class="s07-card" id="s07-c1"><div class="im out t">Cita en el ayuntamiento de Novelda</div><div class="im in t">Miércoles a las 9:00. <b>¿Te la reservo?</b> 📅</div><div class="chip"><span class="lg">A</span>Novelda <code>cita</code><span class="ok">✓</span></div></div>
+    <div class="s07-card" id="s07-c2"><div class="im out t">¿Qué papeles necesito para una obra menor?</div><div class="im in t">Requisitos, plazos y tasa: <b>aquí los tienes</b> 🧱</div><div class="chip"><span class="lg">A</span>Monforte del Cid <code>requisitos</code><span class="ok">✓</span></div></div>
+    <div class="s07-card" id="s07-c3"><div class="im out t">Cita para renovar el DNI</div><div class="im in t">Qué llevar, cuánto cuesta y <b>el enlace a la cita</b> 🪪</div><div class="chip"><span class="lg">A</span>ALC Connect <code>dni</code><span class="ok">✓</span></div></div>
+  </div>
+  <script>
+    (() => {
+      const tl = gsap.timeline({ paused: true });
+      for (let i = 0; i < 4; i++) {
+        const c = "#s07-c" + i, at = i * 1.5;
+        if (i > 0) { tl.set(c, { opacity: 0 }, 0.01); tl.set(c, { opacity: 1 }, at); }
+        tl.fromTo(c + " .out", { opacity: 0, y: 50, scale: 0.9, transformOrigin: "100% 100%" }, { opacity: 1, y: 0, scale: 1, duration: 0.25, ease: "back.out(1.7)" }, at);
+        tl.fromTo(c + " .in", { opacity: 0, y: 40, scale: 0.9, transformOrigin: "0% 100%" }, { opacity: 1, y: 0, scale: 1, duration: 0.25, ease: "back.out(1.7)" }, at + 0.45);
+        tl.fromTo(c + " .chip", { opacity: 0, y: 16 }, { opacity: 1, y: 0, duration: 0.2, ease: "power2.out" }, at + 0.7);
+        if (i < 3) tl.set(c, { opacity: 0 }, at + 1.5);
+      }
+      window.__timelines["s07"] = tl;
+    })();
+  </script>
+</template>

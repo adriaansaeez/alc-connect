@@ -1,0 +1,32 @@
+<template>
+  <style>
+    #root { position: absolute; inset: 0; background: var(--bg); overflow: hidden; }
+    #s10-banner { position: absolute; left: 400px; top: 110px; }
+    #s10-word { position: absolute; left: 0; width: 100%; top: 430px; display: flex; justify-content: center; }
+    #s10-call { position: absolute; left: 0; width: 100%; top: 580px; text-align: center; font-size: 110px; }
+    #s10-repo { position: absolute; left: 0; width: 100%; top: 780px; display: flex; justify-content: center; align-items: center; gap: 18px;
+      font: 600 38px var(--mono); color: var(--ink); }
+    #s10-repo img { width: 46px; height: 46px; }
+    #s10-legal { position: absolute; left: 0; width: 100%; top: 900px; text-align: center; font: 500 26px var(--sans); color: var(--muted); }
+  </style>
+  <div id="root" data-composition-id="s10" data-width="1920" data-height="1080">
+    <svg id="s10-banner"></svg>
+    <div id="s10-word"><svg id="s10-wm"></svg></div>
+    <div id="s10-call" class="big">Colabora. <b>Conecta tu pueblo.</b></div>
+    <div id="s10-repo"><img src="assets/img/github.svg" alt="">adriaansaeez/alc-connect</div>
+    <div id="s10-legal">Proyecto no oficial, de código abierto.</div>
+  </div>
+  <script>
+    (() => {
+      const cols = ALCH.banner(document.getElementById("s10-banner"), 14);
+      ALCH.wordmark(document.getElementById("s10-wm"), 12, "#0057b8");
+      const tl = gsap.timeline({ paused: true });
+      tl.fromTo("#s10-banner", { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: 0.4, ease: "power3.out" }, 0.0);
+      tl.fromTo("#s10-word", { opacity: 0 }, { opacity: 1, duration: 0.3 }, 0.3);
+      tl.fromTo("#s10-call", { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: 0.4, ease: "power3.out" }, 0.7);
+      tl.fromTo("#s10-repo", { opacity: 0 }, { opacity: 1, duration: 0.3 }, 1.3);
+      tl.fromTo("#s10-legal", { opacity: 0 }, { opacity: 1, duration: 0.3 }, 1.6);
+      window.__timelines["s10"] = tl;
+    })();
+  </script>
+</template>

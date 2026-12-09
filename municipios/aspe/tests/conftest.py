@@ -85,3 +85,18 @@ def run_cli(server, capsys):
         out, err = capsys.readouterr()
         return code, (json.loads(out) if out.strip() else None), (json.loads(err) if err.strip().startswith("{") else err)
     return _run
+
+
+@pytest.fixture(autouse=True)
+def ahora_fijo(monkeypatch):
+    """Fija «ahora» en el 8 dic 2026 a mediodía: los datos de prueba son del 9 dic y no deben depender del reloj."""
+    from datetime import datetime as _dt
+
+    from alc_connect.plataformas import deporsite
+
+    class _Fijo(_dt):
+        @classmethod
+        def now(cls, tz=None):
+            return _dt(2026, 12, 8, 12, 0, tzinfo=tz)
+
+    monkeypatch.setattr(deporsite, "datetime", _Fijo)
